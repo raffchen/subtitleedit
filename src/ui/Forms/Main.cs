@@ -1927,6 +1927,7 @@ namespace Nikse.SubtitleEdit.Forms
             toolStripMenuItemSetLayer.Text = _language.Menu.ContextMenu.SetLayer;
             toolStripMenuItemAssaTools.Text = _language.Menu.ContextMenu.AssaTools;
             applyCustomStylesToolStripMenuItem.Text = _language.Menu.ContextMenu.ApplyCustomOverrideTag;
+            applyAdvancedEffectToolStripMenuItem.Text = LanguageSettings.Current.AssaAdvancedEffect.Title;
             setPositionToolStripMenuItem.Text = _language.Menu.ContextMenu.SetPosition;
             progressBarToolStripMenuItem.Text = _language.Menu.ContextMenu.GenerateProgressBar;
             videoResolutionResamplerToolStripMenuItem.Text = _language.Menu.ContextMenu.AssaResolutionChanger;
@@ -36068,6 +36069,31 @@ namespace Nikse.SubtitleEdit.Forms
                 SaveSubtitleListviewIndices();
                 _subtitle.Paragraphs.Clear();
                 _subtitle.Paragraphs.AddRange(form.UpdatedSubtitle.Paragraphs);
+                SubtitleListview1.Fill(_subtitle, _subtitleOriginal);
+                RestoreSubtitleListviewIndices();
+            }
+        }
+
+        private void ApplyAdvancedEffectToolStripMenuItemClick(object sender, EventArgs e)
+        {
+            if (GetCurrentSubtitleFormat().GetType() != typeof(AdvancedSubStationAlpha))
+            {
+                return;
+            }
+
+            using (var form = new AssaApplyAdvancedEffect(_subtitle, SubtitleListview1.GetSelectedIndices(), _videoFileName, _videoInfo, audioVisualizer.WavePeaks))
+            {
+                if (form.ShowDialog(this) != DialogResult.OK || form.UpdatedSubtitle == null)
+                {
+                    return;
+                }
+
+                MakeHistoryForUndo(string.Format(_language.BeforeX, LanguageSettings.Current.AssaAdvancedEffect.Title));
+                SaveSubtitleListviewIndices();
+                _subtitle.Header = form.UpdatedSubtitle.Header;
+                _subtitle.Paragraphs.Clear();
+                _subtitle.Paragraphs.AddRange(form.UpdatedSubtitle.Paragraphs);
+                _subtitle.Renumber();
                 SubtitleListview1.Fill(_subtitle, _subtitleOriginal);
                 RestoreSubtitleListviewIndices();
             }
