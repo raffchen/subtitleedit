@@ -91,6 +91,28 @@ namespace Nikse.SubtitleEdit.Core.Common
             return sb.Length > 0 && sb[0] == c;
         }
 
+        /// <summary>
+        /// Trims leading/trailing whitespace inside the builder without allocating a copy.
+        /// </summary>
+        public static void Trim(this StringBuilder sb)
+        {
+            while (sb.Length > 0 && char.IsWhiteSpace(sb[sb.Length - 1]))
+            {
+                sb.Length--;
+            }
+
+            var start = 0;
+            while (start < sb.Length && char.IsWhiteSpace(sb[start]))
+            {
+                start++;
+            }
+
+            if (start > 0)
+            {
+                sb.Remove(0, start);
+            }
+        }
+
         public static bool EndsWith(this string s, char c)
         {
             return s.Length > 0 && s[s.Length - 1] == c;
