@@ -36111,7 +36111,8 @@ namespace Nikse.SubtitleEdit.Forms
                 ? Math.Max(100, (int)Math.Round(_subtitle.Paragraphs[selectedIndex].DurationTotalMilliseconds))
                 : 2000;
 
-            using (var form = new AssaDraw(_subtitle, durationMs))
+            var videoSeconds = mediaPlayer != null ? mediaPlayer.CurrentPosition : 0;
+            using (var form = new AssaDraw(_subtitle, durationMs, null, _videoFileName, videoSeconds))
             {
                 if (form.ShowDialog(this) != DialogResult.OK || form.UpdatedSubtitle == null)
                 {

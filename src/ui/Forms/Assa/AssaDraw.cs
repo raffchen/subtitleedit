@@ -13,6 +13,7 @@ using System.Linq;
 using System.Globalization;
 using System.Reflection;
 using System.Text;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace Nikse.SubtitleEdit.Forms.Assa
@@ -90,6 +91,8 @@ namespace Nikse.SubtitleEdit.Forms.Assa
         private readonly AssaDrawDocument _document = new AssaDrawDocument();
         private readonly GdiAssaTextMeasurer _measurer = new GdiAssaTextMeasurer();
         private readonly string _mainHeader;
+        private readonly string _videoFileName;
+        private readonly string _userShapeFile;
         private readonly LanguageStructure.AssaDrawLanguage _l = LanguageSettings.Current.AssaDraw;
 
         private readonly AssaDrawCanvas _canvas = new AssaDrawCanvas();
@@ -98,6 +101,7 @@ namespace Nikse.SubtitleEdit.Forms.Assa
         private readonly List<UndoState> _undoStack = new List<UndoState>();
         private readonly List<UndoState> _redoStack = new List<UndoState>();
         private readonly Timer _animationTimer = new Timer();
+        private readonly Timer _previewTimer = new Timer();
         private readonly Stopwatch _animationClock = new Stopwatch();
         private readonly List<ShapeLibraryItem> _libraryItems = new List<ShapeLibraryItem>();
 
@@ -149,20 +153,41 @@ namespace Nikse.SubtitleEdit.Forms.Assa
         private CheckBox _checkBackgroundStretch;
         private Button _buttonBackgroundImage;
         private Button _buttonBackgroundClear;
+        private Button _buttonBackgroundVideo;
+        private Button _buttonBackgroundVideoAt;
+
+        private GroupBox _groupPoint;
+        private NumericUpDown _numericPointX;
+        private NumericUpDown _numericPointY;
 
         private Button _buttonOk;
         private Button _buttonCancel;
         private Button _buttonCopyCode;
+        private Label _labelCodePreview;
         private ToolStripStatusLabel _labelStatusPosition;
         private ToolStripStatusLabel _labelStatusShapes;
         private ToolStripStatusLabel _labelStatusZoom;
+        private ToolStripStatusLabel _labelStatusPreview;
 
         private ToolStripButton _buttonUndo;
         private ToolStripButton _buttonRedo;
         private ToolStripButton _buttonGrid;
         private ToolStripButton _buttonPlayToolbar;
+        private ToolStripButton _buttonLayerColor;
+        private ToolStripButton _buttonPreview;
         private ToolStripMenuItem _menuItemUndo;
         private ToolStripMenuItem _menuItemRedo;
+        private ToolStripMenuItem _menuItemPreview;
+        private ToolStripMenuItem _menuItemBackgroundVideo;
+        private ToolStripMenuItem _menuItemBackgroundVideoAt;
+        private ToolStripMenuItem _menuItemBackgroundImage;
+        private ToolStripMenuItem _menuItemBackgroundNone;
+        private ToolStripMenuItem _menuItemBackgroundStretch;
+
+        private ToolStripMenuItem _menuItemAddToLibrary;
+        private ContextMenuStrip _listShapesMenu;
+        private ContextMenuStrip _canvasContextMenu;
+        private ContextMenuStrip _treeContextMenu;
 
         private bool _updating;
         private bool _updatingTree;
@@ -171,8 +196,20 @@ namespace Nikse.SubtitleEdit.Forms.Assa
         private bool _dirty;
         private bool _animationPlaying;
         private Image _backgroundImage;
+        private Image _previewImage;
         private string _currentFileName;
         private PointF _lastPointer;
+        private double _videoSeconds;
+        private bool _hasBackground;
+        private bool _backgroundRequested;
+        private bool _showPreview;
+        private bool _previewBusy;
+        private string _previewSource;
+        private string _previewStatusText;
+        private bool _okPressed;
+        private bool _closingConfirmed;
+        private bool _codePreviewDirty = true;
+        private Font _boldTreeFont;
 
         public Subtitle UpdatedSubtitle { get; private set; }
         public string AssaDrawingCode { get; private set; }
@@ -180,9 +217,12 @@ namespace Nikse.SubtitleEdit.Forms.Assa
         public AssaDrawDocument Document { get { return _document; } }
         public AssaDrawCanvas Canvas { get { return _canvas; } }
 
-        public AssaDraw(Subtitle subtitle, int lineDurationMs = 2000, string initialHeader = null)
+        public AssaDraw(Subtitle subtitle, int lineDurationMs = 2000, string initialHeader = null, string videoFileName = null, double videoSeconds = 0, string userShapeFile = null)
         {
             UiUtil.PreInitialize(this);
+            _videoFileName = videoFileName;
+            _videoSeconds = Math.Max(0, videoSeconds);
+            _userShapeFile = userShapeFile;
             _mainHeader = initialHeader;
             if (string.IsNullOrEmpty(_mainHeader) && subtitle != null)
             {
@@ -207,10 +247,15 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             _canvas.CanvasWidth = _document.CanvasWidth;
             _canvas.CanvasHeight = _document.CanvasHeight;
             _canvas.LineDurationMs = LineDurationMs;
+            _canvas.DefaultText = _l.DrawDefaultText;
             _canvas.ResetInteraction();
 
             _animationTimer.Interval = 33;
             _animationTimer.Tick += AnimationTimerTick;
+            _previewTimer.Interval = 250;
+            _previewTimer.Tick += (sender, args) => UpdatePreview();
+            AllowDrop = true;
+            _canvas.AllowDrop = true;
 
             WireEvents();
             PopulateFontNames();
@@ -288,6 +333,9 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             editMenu.DropDownItems.Add(MakeMenuItem(_l.DrawFlipVertical, Keys.None, () => FlipSelection(false)));
             editMenu.DropDownItems.Add(MakeMenuItem(_l.DrawRotateClockwise, Keys.None, () => RotateSelection(90f)));
             editMenu.DropDownItems.Add(MakeMenuItem(_l.DrawRotateCounterClockwise, Keys.None, () => RotateSelection(-90f)));
+            editMenu.DropDownItems.Add(new ToolStripSeparator());
+            _menuItemAddToLibrary = MakeMenuItem(_l.DrawAddToLibrary.TrimEnd('.'), Keys.Control | Keys.Shift | Keys.L, AddSelectionToLibrary);
+            editMenu.DropDownItems.Add(_menuItemAddToLibrary);
 
             var viewMenu = new ToolStripMenuItem("&View");
             viewMenu.DropDownItems.Add(MakeMenuItem(_l.DrawZoomIn, Keys.Control | Keys.Oemplus, () => _canvas.ZoomIn()));
@@ -295,9 +343,24 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             viewMenu.DropDownItems.Add(MakeMenuItem(_l.DrawResetView, Keys.Control | Keys.D0, () => _canvas.ResetView()));
             viewMenu.DropDownItems.Add(new ToolStripSeparator());
             viewMenu.DropDownItems.Add(MakeMenuItem(_l.DrawToggleGrid, Keys.Control | Keys.OemQuotes, ToggleGrid));
+            _menuItemPreview = MakeMenuItem(_l.DrawTogglePreview, Keys.F9, TogglePreview);
+            viewMenu.DropDownItems.Add(_menuItemPreview);
             viewMenu.DropDownItems.Add(new ToolStripSeparator());
-            viewMenu.DropDownItems.Add(MakeMenuItem(_l.DrawBackgroundImage.TrimEnd('.'), Keys.None, PickBackgroundImage));
-            viewMenu.DropDownItems.Add(MakeMenuItem(_l.DrawBackgroundNone, Keys.None, ClearBackgroundImage));
+
+            var backgroundMenu = new ToolStripMenuItem("Background");
+            _menuItemBackgroundVideo = MakeMenuItem(_l.DrawBackgroundVideoFrame, Keys.None, () => LoadVideoFrameBackgroundOrShowError(_videoSeconds));
+            _menuItemBackgroundVideoAt = MakeMenuItem(_l.DrawBackgroundVideoFrameAt.TrimEnd('.'), Keys.None, PickVideoFrameAt);
+            _menuItemBackgroundImage = MakeMenuItem(_l.DrawBackgroundImage.TrimEnd('.'), Keys.None, PickBackgroundImage);
+            _menuItemBackgroundStretch = MakeMenuItem(_l.DrawBackgroundStretch, Keys.None, ToggleBackgroundStretch);
+            _menuItemBackgroundNone = MakeMenuItem(_l.DrawBackgroundNone, Keys.None, ClearBackgroundImage);
+            backgroundMenu.DropDownItems.Add(_menuItemBackgroundVideo);
+            backgroundMenu.DropDownItems.Add(_menuItemBackgroundVideoAt);
+            backgroundMenu.DropDownItems.Add(_menuItemBackgroundImage);
+            backgroundMenu.DropDownItems.Add(new ToolStripSeparator());
+            backgroundMenu.DropDownItems.Add(_menuItemBackgroundStretch);
+            backgroundMenu.DropDownItems.Add(_menuItemBackgroundNone);
+            viewMenu.DropDownItems.Add(backgroundMenu);
+            backgroundMenu.DropDownOpening += (sender, args) => UpdateBackgroundMenuState();
 
             _menuStrip.Items.Add(fileMenu);
             _menuStrip.Items.Add(editMenu);
@@ -356,9 +419,15 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             _toolStrip.Items.Add(ungroup);
 
             _toolStrip.Items.Add(new ToolStripSeparator());
+            _buttonLayerColor = new ToolStripButton("Color: #FFFFFF") { ToolTipText = "New shape color" };
+            _buttonLayerColor.Click += (sender, args) => PickLayerColor();
+            _toolStrip.Items.Add(_buttonLayerColor);
             _buttonGrid = new ToolStripButton(_l.DrawToggleGrid) { CheckOnClick = false, Checked = true };
             _buttonGrid.Click += (sender, args) => ToggleGrid();
             _toolStrip.Items.Add(_buttonGrid);
+            _buttonPreview = new ToolStripButton(_l.DrawTogglePreview) { CheckOnClick = false, ToolTipText = _l.DrawTogglePreview };
+            _buttonPreview.Click += (sender, args) => TogglePreview();
+            _toolStrip.Items.Add(_buttonPreview);
             var zoomIn = new ToolStripButton("+") { ToolTipText = _l.DrawZoomIn };
             zoomIn.Click += (sender, args) => _canvas.ZoomIn();
             _toolStrip.Items.Add(zoomIn);
@@ -437,8 +506,28 @@ namespace Nikse.SubtitleEdit.Forms.Assa
                 if (selected != null)
                 {
                     _canvas.InsertShapeItem = selected.Item;
-                    SetTool(DrawingTool.Shape);
+                    if (!_updating)
+                    {
+                        SetTool(DrawingTool.Shape);
+                    }
                 }
+            };
+
+            _listShapesMenu = new ContextMenuStrip();
+            var removeFromLibraryItem = new ToolStripMenuItem(_l.DrawRemoveFromLibrary);
+            removeFromLibraryItem.Click += (sender, args) => RemoveSelectedLibraryShape();
+            _listShapesMenu.Items.Add(removeFromLibraryItem);
+            _listShapes.ContextMenuStrip = _listShapesMenu;
+            _listShapes.MouseUp += (sender, args) =>
+            {
+                if (args.Button != MouseButtons.Right)
+                {
+                    return;
+                }
+
+                var selected = _listShapes.SelectedItem as ShapeListItem;
+                removeFromLibraryItem.Enabled = selected != null && selected.Item.UserShape != null;
+                _listShapesMenu.Show(_listShapes, args.Location);
             };
 
             _labelLibraryHint = new Label
@@ -630,9 +719,9 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             // Background panel
             _groupBackground = new GroupBox
             {
-                Text = _l.DrawBackgroundImage.TrimEnd('.'),
+                Text = "Background",
                 Location = new Point(6, 666),
-                Size = new Size(284, 130),
+                Size = new Size(284, 162),
             };
 
             var labelOpacity = new Label { Text = _l.DrawBackgroundOpacity, Location = new Point(10, 24), AutoSize = true };
@@ -643,18 +732,22 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             _checkBackgroundStretch.CheckedChanged += (sender, args) => ApplyBackgroundValues();
             _buttonBackgroundImage = new Button { Text = _l.DrawBackgroundImage.TrimEnd('.'), Location = new Point(10, 78), Size = new Size(125, 24) };
             _buttonBackgroundImage.Click += (sender, args) => PickBackgroundImage();
-            _buttonBackgroundClear = new Button { Text = _l.DrawBackgroundNone, Location = new Point(145, 78), Size = new Size(120, 24) };
+            _buttonBackgroundVideo = new Button { Text = "Video frame", Location = new Point(145, 78), Size = new Size(120, 24) };
+            _buttonBackgroundVideo.Click += (sender, args) => LoadVideoFrameBackgroundOrShowError(_videoSeconds);
+            _buttonBackgroundVideoAt = new Button { Text = "Video at...", Location = new Point(10, 108), Size = new Size(125, 24) };
+            _buttonBackgroundVideoAt.Click += (sender, args) => PickVideoFrameAt();
+            _buttonBackgroundClear = new Button { Text = _l.DrawBackgroundNone, Location = new Point(145, 108), Size = new Size(120, 24) };
             _buttonBackgroundClear.Click += (sender, args) => ClearBackgroundImage();
             _groupBackground.Controls.AddRange(new Control[]
             {
-                labelOpacity, _numericBackgroundOpacity, _checkBackgroundStretch, _buttonBackgroundImage, _buttonBackgroundClear,
+                labelOpacity, _numericBackgroundOpacity, _checkBackgroundStretch, _buttonBackgroundImage, _buttonBackgroundVideo, _buttonBackgroundVideoAt, _buttonBackgroundClear,
             });
 
             // Canvas panel
             var groupCanvas = new GroupBox
             {
                 Text = "Canvas",
-                Location = new Point(6, 802),
+                Location = new Point(6, 834),
                 Size = new Size(284, 72),
             };
             var labelCanvasW = new Label { Text = "W", Location = new Point(10, 28), AutoSize = true };
@@ -665,6 +758,21 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             _numericCanvasHeight.ValueChanged += (sender, args) => ApplyCanvasSize();
             groupCanvas.Controls.AddRange(new Control[] { labelCanvasW, _numericCanvasWidth, labelCanvasH, _numericCanvasHeight });
 
+            _groupPoint = new GroupBox
+            {
+                Text = _l.DrawSelectedPoint,
+                Location = new Point(6, 912),
+                Size = new Size(284, 72),
+                Enabled = false,
+            };
+            var labelPointX = new Label { Text = "X", Location = new Point(10, 28), AutoSize = true };
+            _numericPointX = new NumericUpDown { Location = new Point(28, 24), Width = 100, DecimalPlaces = 1, Maximum = 10000, Minimum = -10000 };
+            _numericPointX.ValueChanged += (sender, args) => ApplyPointPosition();
+            var labelPointY = new Label { Text = "Y", Location = new Point(146, 28), AutoSize = true };
+            _numericPointY = new NumericUpDown { Location = new Point(164, 24), Width = 100, DecimalPlaces = 1, Maximum = 10000, Minimum = -10000 };
+            _numericPointY.ValueChanged += (sender, args) => ApplyPointPosition();
+            _groupPoint.Controls.AddRange(new Control[] { labelPointX, _numericPointX, labelPointY, _numericPointY });
+
             PopulateAnimationCombos();
 
             _rightPanel.Controls.Add(_groupProperties);
@@ -672,6 +780,7 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             _rightPanel.Controls.Add(_groupAnimation);
             _rightPanel.Controls.Add(_groupBackground);
             _rightPanel.Controls.Add(groupCanvas);
+            _rightPanel.Controls.Add(_groupPoint);
         }
 
         private void BuildBottomPanel()
@@ -699,6 +808,16 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             };
             _buttonCopyCode.Click += (sender, args) => CopyCodeToClipboard();
 
+            _labelCodePreview = new Label
+            {
+                Dock = DockStyle.Fill,
+                AutoEllipsis = true,
+                TextAlign = ContentAlignment.MiddleLeft,
+                Padding = new Padding(8, 0, 8, 0),
+                Font = new Font("Consolas", 9f),
+                ForeColor = SystemColors.GrayText,
+            };
+            _bottomPanel.Controls.Add(_labelCodePreview);
             _bottomPanel.Controls.Add(_buttonCopyCode);
             _bottomPanel.Controls.Add(_buttonCancel);
             _bottomPanel.Controls.Add(_buttonOk);
@@ -709,9 +828,11 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             _statusStrip = new StatusStrip { Dock = DockStyle.Bottom };
             _labelStatusPosition = new ToolStripStatusLabel(_l.DrawPositionXY.Replace("{0}", "0").Replace("{1}", "0"));
             _labelStatusShapes = new ToolStripStatusLabel(string.Format(_l.DrawXShapes, 0));
+            _labelStatusPreview = new ToolStripStatusLabel(string.Empty) { ForeColor = Color.OrangeRed };
             _labelStatusZoom = new ToolStripStatusLabel(_l.DrawZoom + " " + _l.DrawResetView);
             _statusStrip.Items.Add(_labelStatusPosition);
             _statusStrip.Items.Add(_labelStatusShapes);
+            _statusStrip.Items.Add(_labelStatusPreview);
             _statusStrip.Items.Add(_labelStatusZoom);
         }
 
@@ -747,9 +868,24 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             _canvas.ColorPicked += (sender, color) =>
             {
                 _canvas.LayerColor = color;
+                UpdateLayerColorButton();
                 UpdateColorButton(_buttonFillColor, color);
             };
+            _canvas.ToolChanged += (sender, args) =>
+            {
+                _canvas.Cursor = _canvas.CurrentTool == DrawingTool.Select ? Cursors.Default : Cursors.Cross;
+                foreach (var pair in _toolButtons)
+                {
+                    pair.Value.Checked = pair.Key == _canvas.CurrentTool;
+                }
+            };
+            _canvas.MouseUp += CanvasMouseUp;
+            _canvas.DragEnter += FormDragEnter;
+            _canvas.DragDrop += FormDragDrop;
+            DragEnter += FormDragEnter;
+            DragDrop += FormDragDrop;
 
+            _treeShapes.NodeMouseClick += TreeShapesNodeMouseClick;
             KeyDown += AssaDrawKeyDown;
         }
 
@@ -777,26 +913,62 @@ namespace Nikse.SubtitleEdit.Forms.Assa
 
         private void PopulateShapeLibrary()
         {
-            _libraryItems.Clear();
-            _libraryItems.AddRange(ShapeLibrary.BuiltIn);
-
-            var categories = new Dictionary<string, string>();
-            foreach (var item in _libraryItems)
+            var previousCategory = _comboCategory.SelectedItem as CategoryItem;
+            var previousCategoryKey = previousCategory == null ? null : previousCategory.Key;
+            _updating = true;
+            try
             {
-                if (!categories.ContainsKey(item.Category))
+                _libraryItems.Clear();
+                _libraryItems.AddRange(ShapeLibrary.BuiltIn);
+                _libraryItems.AddRange(ShapeLibrary.GetUserShapes(_userShapeFile));
+
+                var categories = new Dictionary<string, string>();
+                foreach (var item in _libraryItems)
                 {
-                    categories[item.Category] = GetLanguageString(item.Category);
+                    if (!categories.ContainsKey(item.Category))
+                    {
+                        categories[item.Category] = GetLanguageString(item.Category);
+                    }
+                }
+
+                _comboCategory.Items.Clear();
+                foreach (var category in categories)
+                {
+                    _comboCategory.Items.Add(new CategoryItem(category.Key, category.Value));
+                }
+
+                var selectedIndex = 0;
+                if (previousCategoryKey != null)
+                {
+                    for (var i = 0; i < _comboCategory.Items.Count; i++)
+                    {
+                        var item = _comboCategory.Items[i] as CategoryItem;
+                        if (item != null && item.Key == previousCategoryKey)
+                        {
+                            selectedIndex = i;
+                            break;
+                        }
+                    }
+                }
+
+                if (_comboCategory.Items.Count > 0)
+                {
+                    _comboCategory.SelectedIndex = selectedIndex;
                 }
             }
-
-            foreach (var category in categories)
+            finally
             {
-                _comboCategory.Items.Add(new CategoryItem(category.Key, category.Value));
+                _updating = false;
             }
 
-            if (_comboCategory.Items.Count > 0)
+            _updating = true;
+            try
             {
-                _comboCategory.SelectedIndex = 0;
+                PopulateShapesForCategory();
+            }
+            finally
+            {
+                _updating = false;
             }
         }
 
@@ -817,6 +989,11 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             if (_listShapes.Items.Count > 0)
             {
                 _listShapes.SelectedIndex = 0;
+                var first = _listShapes.Items[0] as ShapeListItem;
+                if (first != null)
+                {
+                    _canvas.InsertShapeItem = first.Item;
+                }
             }
         }
 
@@ -940,11 +1117,29 @@ namespace Nikse.SubtitleEdit.Forms.Assa
                 _numericCanvasHeight.Value = _document.CanvasHeight;
                 _numericBackgroundOpacity.Value = (decimal)Math.Max(0.05, Math.Min(1.0, _canvas.BackgroundOpacity));
                 _checkBackgroundStretch.Checked = _canvas.BackgroundStretch;
+                var hasVideo = HasVideo;
+                if (_buttonBackgroundVideo != null)
+                {
+                    _buttonBackgroundVideo.Enabled = hasVideo;
+                }
+
+                if (_buttonBackgroundVideoAt != null)
+                {
+                    _buttonBackgroundVideoAt.Enabled = hasVideo;
+                }
             }
             finally
             {
                 _updating = false;
             }
+
+            UpdateLayerColorButton();
+            UpdateBackgroundMenuState();
+        }
+
+        private bool HasVideo
+        {
+            get { return !string.IsNullOrEmpty(_videoFileName) && File.Exists(_videoFileName); }
         }
 
         private void SetTool(DrawingTool tool)
@@ -1006,6 +1201,11 @@ namespace Nikse.SubtitleEdit.Forms.Assa
                     }
                 }
 
+                if (_boldTreeFont == null)
+                {
+                    _boldTreeFont = new Font(_treeShapes.Font, FontStyle.Bold);
+                }
+
                 _treeShapes.BeginUpdate();
                 _treeShapes.Nodes.Clear();
                 foreach (var layerGroup in _document.Shapes.GroupBy(s => s.Layer).OrderBy(g => g.Key))
@@ -1013,7 +1213,7 @@ namespace Nikse.SubtitleEdit.Forms.Assa
                     var layerNode = new TreeNode(string.Format(_l.DrawLayerX, layerGroup.Key))
                     {
                         Tag = new LayerTag(layerGroup.Key),
-                        NodeFont = new Font(_treeShapes.Font, FontStyle.Bold),
+                        NodeFont = _boldTreeFont,
                     };
                     var number = 0;
                     foreach (var shape in layerGroup)
@@ -1023,6 +1223,19 @@ namespace Nikse.SubtitleEdit.Forms.Assa
                         if (shape.Hidden)
                         {
                             node.ForeColor = SystemColors.GrayText;
+                        }
+
+                        if (!shape.IsTextBox)
+                        {
+                            foreach (var point in shape.Points)
+                            {
+                                node.Nodes.Add(new TreeNode(point.GetText(point.X, point.Y)) { Tag = point });
+                            }
+                        }
+
+                        if (shape.Expanded)
+                        {
+                            node.Expand();
                         }
 
                         layerNode.Nodes.Add(node);
@@ -1085,16 +1298,34 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             try
             {
                 TreeNode first = null;
+                var activePoint = _canvas.ActivePoint;
                 foreach (TreeNode layerNode in _treeShapes.Nodes)
                 {
                     foreach (TreeNode shapeNode in layerNode.Nodes)
                     {
                         var shape = shapeNode.Tag as DrawShape;
-                        shapeNode.BackColor = shape != null && _canvas.SelectedShapes.Contains(shape) ? SystemColors.Highlight : Color.Empty;
-                        shapeNode.ForeColor = shape != null && _canvas.SelectedShapes.Contains(shape) ? SystemColors.HighlightText : (shape != null && shape.Hidden ? SystemColors.GrayText : SystemColors.WindowText);
-                        if (first == null && shape != null && _canvas.SelectedShapes.Contains(shape))
+                        var isSelected = shape != null && _canvas.SelectedShapes.Contains(shape);
+                        shapeNode.BackColor = isSelected ? SystemColors.Highlight : Color.Empty;
+                        shapeNode.ForeColor = isSelected ? SystemColors.HighlightText : (shape != null && shape.Hidden ? SystemColors.GrayText : SystemColors.WindowText);
+                        if (first == null && isSelected)
                         {
                             first = shapeNode;
+                        }
+
+                        foreach (TreeNode pointNode in shapeNode.Nodes)
+                        {
+                            var point = pointNode.Tag as DrawCoordinate;
+                            if (point != null && ReferenceEquals(point, activePoint))
+                            {
+                                pointNode.BackColor = SystemColors.Highlight;
+                                pointNode.ForeColor = SystemColors.HighlightText;
+                                first = pointNode;
+                            }
+                            else
+                            {
+                                pointNode.BackColor = Color.Empty;
+                                pointNode.ForeColor = SystemColors.WindowText;
+                            }
                         }
                     }
                 }
@@ -1118,6 +1349,13 @@ namespace Nikse.SubtitleEdit.Forms.Assa
         {
             if (_updatingTree || e.Node == null)
             {
+                return;
+            }
+
+            var point = e.Node.Tag as DrawCoordinate;
+            if (point != null)
+            {
+                _canvas.SelectPoint(point);
                 return;
             }
 
@@ -1152,15 +1390,23 @@ namespace Nikse.SubtitleEdit.Forms.Assa
                 var shape = _canvas.SelectedShape;
                 var targets = _canvas.SelectedShapes;
                 _groupProperties.Enabled = shape != null;
-                var hasTextShape = targets.Any(s => s.HasText || s.IsTextBox);
                 _groupText.Enabled = shape != null;
                 _groupAnimation.Enabled = shape != null;
+                var activePoint = _canvas.ActivePoint;
+                _groupPoint.Enabled = activePoint != null;
+                if (activePoint != null)
+                {
+                    _numericPointX.Value = ClampNumeric(_numericPointX, (decimal)Math.Round(activePoint.X, 1));
+                    _numericPointY.Value = ClampNumeric(_numericPointY, (decimal)Math.Round(activePoint.Y, 1));
+                }
 
                 if (shape == null)
                 {
                     return;
                 }
 
+                _canvas.LayerColor = shape.ForeColor;
+                UpdateLayerColorButton();
                 UpdateColorButton(_buttonFillColor, shape.ForeColor);
                 _numericOutlineWidth.Value = ClampNumeric(_numericOutlineWidth, (decimal)shape.OutlineWidth);
                 UpdateColorButton(_buttonOutlineColor, shape.OutlineColor);
@@ -1274,14 +1520,137 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             var chosen = ChooseColor(fill ? shape.ForeColor : shape.OutlineColor, fill);
             if (fill)
             {
-                ApplyToSelected("fill", s => s.ForeColor = chosen);
-                UpdateColorButton(_buttonFillColor, chosen);
+                var layers = _canvas.SelectedShapes.Select(s => s.Layer).Distinct().ToList();
+                SaveUndoCoalesced("layer-color");
+                foreach (var target in _document.Shapes.Where(s => layers.Contains(s.Layer)))
+                {
+                    target.ForeColor = chosen;
+                }
+
+                _canvas.LayerColor = chosen;
+                UpdateLayerColorButton();
+                _canvas.InvalidateCanvas();
+                RefreshTree();
+                LoadProperties();
+                UpdateStatus();
             }
             else
             {
-                ApplyToSelected("outline-color", s => s.OutlineColor = chosen);
+                var targets = GetOutlineTargets();
+                if (targets.Count == 0)
+                {
+                    return;
+                }
+
+                SaveUndoCoalesced("outline-color");
+                foreach (var target in targets)
+                {
+                    target.OutlineColor = chosen;
+                }
+
+                _dirty = true;
+                _codePreviewDirty = true;
+                _canvas.InvalidateCanvas();
                 UpdateColorButton(_buttonOutlineColor, chosen);
+                UpdateStatus();
             }
+        }
+
+        private List<DrawShape> GetOutlineTargets()
+        {
+            var targets = _canvas.SelectedShapes.ToList();
+            if (targets.Count == 0)
+            {
+                return targets;
+            }
+
+            var result = new List<DrawShape>();
+            var textBoxes = targets.Where(s => s.IsTextBox).ToList();
+            if (textBoxes.Count > 0)
+            {
+                return textBoxes;
+            }
+
+            var layers = targets.Select(s => s.Layer).Distinct().ToList();
+            foreach (var shape in _document.Shapes.Where(s => layers.Contains(s.Layer) && !s.IsEraser && !s.IsTextBox))
+            {
+                result.Add(shape);
+            }
+
+            return result.Count > 0 ? result : targets;
+        }
+
+        private void PickLayerColor()
+        {
+            var chosen = ChooseColor(_canvas.LayerColor, true);
+            var targets = _canvas.SelectedShapes.ToList();
+            if (targets.Count > 0)
+            {
+                var layers = targets.Select(s => s.Layer).Distinct().ToList();
+                SaveUndoCoalesced("layer-color");
+                foreach (var shape in _document.Shapes.Where(s => layers.Contains(s.Layer)))
+                {
+                    shape.ForeColor = chosen;
+                }
+
+                _dirty = true;
+                _canvas.LayerColor = chosen;
+                _canvas.InvalidateCanvas();
+                RefreshTree();
+                LoadProperties();
+                UpdateStatus();
+            }
+            else
+            {
+                _canvas.LayerColor = chosen;
+                UpdateLayerColorButton();
+                UpdateColorButton(_buttonFillColor, chosen);
+            }
+        }
+
+        private void UpdateLayerColorButton()
+        {
+            if (_buttonLayerColor == null)
+            {
+                return;
+            }
+
+            var color = _canvas.LayerColor;
+            _buttonLayerColor.Text = string.Format(CultureInfo.InvariantCulture, "Color: #{0:X2}{1:X2}{2:X2}", color.R, color.G, color.B);
+            _buttonLayerColor.ToolTipText = "New shape color";
+        }
+
+        private void ApplyPointPosition()
+        {
+            if (_updating)
+            {
+                return;
+            }
+
+            var point = _canvas.ActivePoint;
+            if (point == null)
+            {
+                return;
+            }
+
+            var x = (float)_numericPointX.Value;
+            var y = (float)_numericPointY.Value;
+            if (Math.Abs(point.X - x) < 0.001f && Math.Abs(point.Y - y) < 0.001f)
+            {
+                return;
+            }
+
+            SaveUndoCoalesced("point");
+            point.X = x;
+            point.Y = y;
+            _dirty = true;
+            _canvas.InvalidateCanvas();
+            RefreshTree();
+            UpdateStatus();
+        }
+
+        private void ApplyPointPositionLegacy()
+        {
         }
 
         private void PickTextColor()
@@ -1305,7 +1674,21 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             }
 
             var value = (float)_numericOutlineWidth.Value;
-            ApplyToSelected("outline-width", s => s.OutlineWidth = value);
+            var targets = GetOutlineTargets();
+            if (targets.Count == 0)
+            {
+                return;
+            }
+
+            SaveUndoCoalesced("outline-width");
+            foreach (var target in targets)
+            {
+                target.OutlineWidth = value;
+            }
+
+            _dirty = true;
+            _canvas.InvalidateCanvas();
+            UpdateStatus();
         }
 
         private void ApplyLayerNumber()
@@ -1453,8 +1836,52 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             }
 
             var text = _textBoxText.Text;
-            ApplyToSelected("text", s => s.Text = text);
+            var targets = _canvas.SelectedShapes.Where(s => !s.IsEraser).ToList();
+            if (targets.Count == 0)
+            {
+                return;
+            }
+
+            SaveUndoCoalesced("text");
+            foreach (var shape in targets)
+            {
+                if (string.IsNullOrEmpty(shape.Text) && !string.IsNullOrEmpty(text))
+                {
+                    if (!shape.IsTextBox && shape.TextColor.ToArgb() == Color.Black.ToArgb())
+                    {
+                        shape.TextColor = ContrastColor(shape.ForeColor);
+                    }
+
+                    if (Math.Abs(shape.FontSize - 48f) < 0.01f)
+                    {
+                        shape.FontSize = DefaultFontSize(20f);
+                    }
+                }
+
+                shape.Text = text ?? string.Empty;
+            }
+
+            _dirty = true;
+            _canvas.InvalidateCanvas();
             RefreshTree();
+            LoadProperties();
+            UpdateStatus();
+        }
+
+        private float DefaultFontSize(float linesPerFrame)
+        {
+            return Math.Max(AssaTextLayout.MinFontSize, (float)Math.Round(CanvasHeight / linesPerFrame));
+        }
+
+        private float CanvasHeight
+        {
+            get { return Math.Max(1, _document.CanvasHeight); }
+        }
+
+        private static Color ContrastColor(Color color)
+        {
+            var luminance = 0.299 * color.R + 0.587 * color.G + 0.114 * color.B;
+            return luminance > 140 ? Color.Black : Color.White;
         }
 
         private void ApplyFontValue()
@@ -1521,6 +1948,7 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             }
 
             _dirty = true;
+            _codePreviewDirty = true;
             _canvas.InvalidateCanvas();
             UpdateStatus();
         }
@@ -1566,30 +1994,217 @@ namespace Nikse.SubtitleEdit.Forms.Assa
                     return;
                 }
 
-                try
-                {
-                    using (var stream = File.OpenRead(dialog.FileName))
-                    using (var image = Image.FromStream(stream))
-                    {
-                        _backgroundImage = new Bitmap(image);
-                    }
-
-                    _canvas.BackgroundImage = _backgroundImage;
-                    _canvas.BackgroundOpacity = (double)_numericBackgroundOpacity.Value;
-                    _canvas.BackgroundStretch = _checkBackgroundStretch.Checked;
-                    _canvas.InvalidateCanvas();
-                }
-                catch (Exception exception)
-                {
-                    MessageBox.Show(this, exception.Message, LanguageSettings.Current.General.Error, MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
+                LoadImageBackground(dialog.FileName);
             }
+        }
+
+        private bool LoadImageBackground(string fileName)
+        {
+            try
+            {
+                Image image;
+                using (var stream = File.OpenRead(fileName))
+                using (var loaded = Image.FromStream(stream))
+                {
+                    image = new Bitmap(loaded);
+                }
+
+                _backgroundRequested = true;
+                SetBackgroundImage(image);
+                return true;
+            }
+            catch (Exception exception)
+            {
+                MessageBox.Show(this, exception.Message, LanguageSettings.Current.General.Error, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
+        }
+
+        private void SetBackgroundImage(Image image)
+        {
+            if (_backgroundImage != null)
+            {
+                _backgroundImage.Dispose();
+            }
+
+            _backgroundImage = image;
+            _canvas.BackgroundImage = image;
+            _hasBackground = image != null;
+            _canvas.BackgroundOpacity = (double)_numericBackgroundOpacity.Value;
+            _canvas.BackgroundStretch = _checkBackgroundStretch.Checked;
+            _canvas.InvalidateCanvas();
+            UpdateBackgroundMenuState();
         }
 
         private void ClearBackgroundImage()
         {
-            _canvas.BackgroundImage = null;
+            _backgroundRequested = true;
+            SetBackgroundImage(null);
+        }
+
+        private void ToggleBackgroundStretch()
+        {
+            _canvas.BackgroundStretch = !_canvas.BackgroundStretch;
+            _checkBackgroundStretch.Checked = _canvas.BackgroundStretch;
             _canvas.InvalidateCanvas();
+            UpdateBackgroundMenuState();
+        }
+
+        private void UpdateBackgroundMenuState()
+        {
+            var hasVideo = HasVideo;
+            if (_menuItemBackgroundVideo != null)
+            {
+                _menuItemBackgroundVideo.Enabled = hasVideo;
+            }
+
+            if (_menuItemBackgroundVideoAt != null)
+            {
+                _menuItemBackgroundVideoAt.Enabled = hasVideo;
+            }
+
+            if (_menuItemBackgroundStretch != null)
+            {
+                _menuItemBackgroundStretch.Checked = _canvas.BackgroundStretch;
+            }
+
+            if (_menuItemBackgroundNone != null)
+            {
+                _menuItemBackgroundNone.Enabled = _hasBackground;
+            }
+
+            if (_buttonBackgroundVideo != null)
+            {
+                _buttonBackgroundVideo.Enabled = hasVideo;
+            }
+
+            if (_buttonBackgroundVideoAt != null)
+            {
+                _buttonBackgroundVideoAt.Enabled = hasVideo;
+            }
+
+            if (_checkBackgroundStretch != null)
+            {
+                _checkBackgroundStretch.Checked = _canvas.BackgroundStretch;
+            }
+        }
+
+        private void PickVideoFrameAt()
+        {
+            if (!HasVideo)
+            {
+                return;
+            }
+
+            var initial = new TimeCode(TimeSpan.FromSeconds(_videoSeconds)).ToDisplayString();
+            using (var prompt = new TextPrompt(_l.DrawBackgroundVideoFrameAt.TrimEnd('.'), _l.DrawBackgroundVideoFrameAt.TrimEnd('.'), initial, 320))
+            {
+                if (prompt.ShowDialog(this) != DialogResult.OK || string.IsNullOrWhiteSpace(prompt.InputText))
+                {
+                    return;
+                }
+
+                double seconds;
+                try
+                {
+                    seconds = TimeCode.ParseToMilliseconds(prompt.InputText) / 1000.0;
+                }
+                catch
+                {
+                    if (!double.TryParse(prompt.InputText.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out seconds) &&
+                        !double.TryParse(prompt.InputText.Trim(), NumberStyles.Float, CultureInfo.CurrentCulture, out seconds))
+                    {
+                        return;
+                    }
+                }
+
+                _videoSeconds = Math.Max(0, seconds);
+                LoadVideoFrameBackgroundOrShowError(_videoSeconds);
+            }
+        }
+
+        private async void LoadVideoFrameBackgroundOrShowError(double seconds)
+        {
+            if (!HasVideo)
+            {
+                return;
+            }
+
+            if (!VideoPreviewGenerator.HasFfmpeg())
+            {
+                MessageBox.Show(this, _l.DrawPreviewFailed, LanguageSettings.Current.General.Error, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            var ok = await LoadVideoFrameBackgroundAsync(seconds);
+            if (!ok && !IsDisposed)
+            {
+                var timeCode = new TimeCode(TimeSpan.FromSeconds(seconds)).ToDisplayString();
+                MessageBox.Show(this, string.Format(_l.DrawBackgroundVideoFrameFailed, timeCode), LanguageSettings.Current.General.Error, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private async Task<bool> LoadVideoFrameBackgroundAsync(double seconds)
+        {
+            if (!HasVideo)
+            {
+                return false;
+            }
+
+            _backgroundRequested = true;
+            var videoFileName = _videoFileName;
+            var timeCode = seconds.ToString("0.###", CultureInfo.InvariantCulture);
+            try
+            {
+                var image = await Task.Run(() =>
+                {
+                    var path = VideoPreviewGenerator.GetScreenShot(videoFileName, timeCode);
+                    try
+                    {
+                        if (string.IsNullOrEmpty(path) || !File.Exists(path))
+                        {
+                            return null;
+                        }
+
+                        using (var stream = File.OpenRead(path))
+                        using (var loaded = Image.FromStream(stream))
+                        {
+                            return new Bitmap(loaded);
+                        }
+                    }
+                    finally
+                    {
+                        try
+                        {
+                            if (!string.IsNullOrEmpty(path) && File.Exists(path))
+                            {
+                                File.Delete(path);
+                            }
+                        }
+                        catch
+                        {
+                            // ignore cleanup errors
+                        }
+                    }
+                });
+
+                if (IsDisposed || image == null)
+                {
+                    if (image != null)
+                    {
+                        image.Dispose();
+                    }
+
+                    return false;
+                }
+
+                SetBackgroundImage(image);
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
         }
 
         private void ToggleHideSelection()
@@ -1790,6 +2405,7 @@ namespace Nikse.SubtitleEdit.Forms.Assa
 
             _lastUndoKey = coalesceKey;
             _lastUndoTime = now;
+            _codePreviewDirty = true;
             _undoStack.Add(CaptureUndoState());
             if (_undoStack.Count > 100)
             {
@@ -1810,6 +2426,7 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             }
 
             _canvas.ResetInteraction();
+            _codePreviewDirty = true;
             var selected = new List<DrawShape>();
             foreach (var index in state.SelectedIndices)
             {
@@ -1894,6 +2511,7 @@ namespace Nikse.SubtitleEdit.Forms.Assa
 
             StopAnimation();
             _document.Shapes.Clear();
+            _codePreviewDirty = true;
             _currentFileName = null;
             _undoStack.Clear();
             _redoStack.Clear();
@@ -1930,6 +2548,8 @@ namespace Nikse.SubtitleEdit.Forms.Assa
                     _undoStack.Clear();
                     _redoStack.Clear();
                     _dirty = false;
+                    _codePreviewDirty = true;
+                    _previewSource = null;
                     UpdateCanvasValues();
                     RefreshTree();
                     LoadProperties();
@@ -1982,30 +2602,7 @@ namespace Nikse.SubtitleEdit.Forms.Assa
                     return;
                 }
 
-                try
-                {
-                    var text = File.ReadAllText(dialog.FileName);
-                    SaveUndo();
-                    if (!_document.ImportSvgText(text))
-                    {
-                        MessageBox.Show(this, _l.DrawSvgNoShapes, _l.DrawImportSvg.TrimEnd('.'), MessageBoxButtons.OK, MessageBoxIcon.Information);
-                        _undoStack.RemoveAt(_undoStack.Count - 1);
-                        UpdateUndoButtons();
-                        return;
-                    }
-
-                    _canvas.ResetInteraction();
-                    _canvas.SelectShapes(_document.Shapes.Where(s => s.GroupId != 0 && s.GroupId == _document.Shapes.Max(x => x.GroupId)));
-                    _canvas.InvalidateCanvas();
-                    _dirty = true;
-                    RefreshTree();
-                    LoadProperties();
-                    UpdateStatus();
-                }
-                catch (Exception exception)
-                {
-                    MessageBox.Show(this, exception.Message, LanguageSettings.Current.General.Error, MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
+                ImportSvgFile(dialog.FileName);
             }
         }
 
@@ -2074,6 +2671,7 @@ namespace Nikse.SubtitleEdit.Forms.Assa
         private void ButtonOkClick(object sender, EventArgs e)
         {
             StopAnimation();
+            _okPressed = true;
             try
             {
                 if (!string.IsNullOrEmpty(_mainHeader))
@@ -2120,6 +2718,817 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             }
         }
 
+        private void AddSelectionToLibrary()
+        {
+            var shapes = _canvas.SelectedShapes.Count > 0
+                ? _canvas.SelectedShapes.ToList()
+                : (_canvas.SelectedShape != null ? new List<DrawShape> { _canvas.SelectedShape } : new List<DrawShape>());
+            if (shapes.Count == 0)
+            {
+                return;
+            }
+
+            using (var prompt = new TextPrompt(_l.DrawAddToLibrary.TrimEnd('.'), _l.DrawShapeName, string.Empty, 320))
+            {
+                if (prompt.ShowDialog(this) != DialogResult.OK || string.IsNullOrWhiteSpace(prompt.InputText))
+                {
+                    return;
+                }
+
+                var name = prompt.InputText.Trim();
+                ShapeLibrary.Save(name, shapes, _userShapeFile);
+                RefreshShapeLibraryAndSelect("DrawCategoryMyShapes", name);
+                UpdateStatus();
+            }
+        }
+
+        private void AddShapeToLibrary(DrawShape shape)
+        {
+            if (shape == null)
+            {
+                return;
+            }
+
+            SelectShapeForContext(shape);
+            AddSelectionToLibrary();
+        }
+
+        private void RefreshShapeLibraryAndSelect(string categoryKey, string shapeName)
+        {
+            PopulateShapeLibrary();
+            for (var i = 0; i < _comboCategory.Items.Count; i++)
+            {
+                var category = _comboCategory.Items[i] as CategoryItem;
+                if (category != null && category.Key == categoryKey)
+                {
+                    _comboCategory.SelectedIndex = i;
+                    break;
+                }
+            }
+
+            for (var i = 0; i < _listShapes.Items.Count; i++)
+            {
+                var item = _listShapes.Items[i] as ShapeListItem;
+                if (item != null && item.Name == shapeName)
+                {
+                    _listShapes.SelectedIndex = i;
+                    _canvas.InsertShapeItem = item.Item;
+                    break;
+                }
+            }
+        }
+
+        private void RemoveSelectedLibraryShape()
+        {
+            var selected = _listShapes.SelectedItem as ShapeListItem;
+            if (selected == null || selected.Item.UserShape == null)
+            {
+                return;
+            }
+
+            ShapeLibrary.Remove(selected.Item.UserShape, _userShapeFile);
+            PopulateShapeLibrary();
+            if (_canvas.InsertShapeItem == selected.Item)
+            {
+                _canvas.InsertShapeItem = _libraryItems.FirstOrDefault();
+            }
+        }
+
+        private void TogglePreview()
+        {
+            if (_showPreview)
+            {
+                StopPreview();
+                return;
+            }
+
+            if (!VideoPreviewGenerator.HasFfmpeg())
+            {
+                MessageBox.Show(this, _l.DrawPreviewFailed, LanguageSettings.Current.General.Error, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            _showPreview = true;
+            _previewStatusText = string.Empty;
+            _previewSource = null;
+            if (!_backgroundRequested && HasVideo)
+            {
+                _ = LoadVideoFrameBackgroundAsync(_videoSeconds);
+            }
+
+            _previewTimer.Start();
+            UpdatePreviewIndicators();
+            UpdatePreview();
+            UpdateStatus();
+        }
+
+        private void UpdatePreviewIndicators()
+        {
+            if (_menuItemPreview != null)
+            {
+                _menuItemPreview.Checked = _showPreview;
+            }
+
+            if (_buttonPreview != null)
+            {
+                _buttonPreview.Checked = _showPreview;
+            }
+        }
+
+        private void StopPreview()
+        {
+            _showPreview = false;
+            if (_previewTimer != null)
+            {
+                _previewTimer.Stop();
+            }
+
+            _previewSource = null;
+            _previewBusy = false;
+            _previewStatusText = string.Empty;
+            SetPreviewImage(null);
+            UpdatePreviewIndicators();
+            UpdateStatus();
+        }
+
+        private void SetPreviewImage(Image image)
+        {
+            if (_previewImage != null)
+            {
+                _previewImage.Dispose();
+            }
+
+            _previewImage = image;
+            _canvas.PreviewImage = image;
+            _canvas.InvalidateCanvas();
+        }
+
+        private void UpdatePreview()
+        {
+            if (!_showPreview || _previewBusy || IsDisposed)
+            {
+                return;
+            }
+
+            if (_document.Shapes.Count == 0)
+            {
+                _previewSource = string.Empty;
+                _previewStatusText = string.Empty;
+                SetPreviewImage(null);
+                UpdateStatus();
+                return;
+            }
+
+            var subtitle = _document.GenerateSubtitle(_measurer, false, false, false, false);
+            var source = new AdvancedSubStationAlpha().ToText(subtitle, string.Empty) +
+                         _document.CanvasWidth.ToString(CultureInfo.InvariantCulture) + "x" + _document.CanvasHeight.ToString(CultureInfo.InvariantCulture);
+            if (source == _previewSource)
+            {
+                return;
+            }
+
+            _previewSource = source;
+            _previewBusy = true;
+            var width = _document.CanvasWidth;
+            var height = _document.CanvasHeight;
+            Task.Run(() => VideoPreviewGenerator.GetScreenShotWithSubtitle(subtitle, width, height)).ContinueWith(task =>
+            {
+                if (IsDisposed || !IsHandleCreated)
+                {
+                    if (!task.IsFaulted && task.Result != null)
+                    {
+                        TryDeleteFile(task.Result);
+                    }
+
+                    return;
+                }
+
+                try
+                {
+                    BeginInvoke(new Action(() =>
+                    {
+                        _previewBusy = false;
+                        if (IsDisposed)
+                        {
+                            return;
+                        }
+
+                        var path = task.IsFaulted ? null : task.Result;
+                        Image image = null;
+                        if (!string.IsNullOrEmpty(path))
+                        {
+                            try
+                            {
+                                if (File.Exists(path))
+                                {
+                                    using (var stream = File.OpenRead(path))
+                                    using (var loaded = Image.FromStream(stream))
+                                    {
+                                        image = new Bitmap(loaded);
+                                    }
+                                }
+                            }
+                            catch
+                            {
+                                image = null;
+                            }
+
+                            TryDeleteFile(path);
+                        }
+
+                        if (image != null && _showPreview)
+                        {
+                            SetPreviewImage(image);
+                            _previewStatusText = string.Empty;
+                        }
+                        else
+                        {
+                            if (image != null)
+                            {
+                                image.Dispose();
+                            }
+
+                            _previewStatusText = _l.DrawPreviewFailed;
+                        }
+
+                        UpdateStatus();
+                    }));
+                }
+                catch
+                {
+                    // window closed while rendering
+                }
+            });
+        }
+
+        private static void TryDeleteFile(string path)
+        {
+            try
+            {
+                if (!string.IsNullOrEmpty(path) && File.Exists(path))
+                {
+                    File.Delete(path);
+                }
+            }
+            catch
+            {
+                // ignore cleanup errors
+            }
+        }
+
+        private void ConvertPointToCurve(DrawCoordinate point)
+        {
+            var shape = point == null ? null : point.DrawShape;
+            if (shape == null || !shape.IsLineSegment(point))
+            {
+                return;
+            }
+
+            SaveUndo();
+            if (!shape.ConvertSegmentToCurve(point))
+            {
+                _undoStack.RemoveAt(_undoStack.Count - 1);
+                UpdateUndoButtons();
+                return;
+            }
+
+            _dirty = true;
+            _canvas.InvalidateCanvas();
+            RefreshTree();
+            LoadProperties();
+            UpdateStatus();
+        }
+
+        private void ConvertPointToLine(DrawCoordinate point)
+        {
+            var shape = point == null ? null : point.DrawShape;
+            if (shape == null || !shape.IsCurveSegment(point))
+            {
+                return;
+            }
+
+            var end = shape.GetSegmentEnd(point);
+            SaveUndo();
+            if (!shape.ConvertSegmentToLine(point))
+            {
+                _undoStack.RemoveAt(_undoStack.Count - 1);
+                UpdateUndoButtons();
+                return;
+            }
+
+            _dirty = true;
+            if (end != null && shape.Points.Contains(end))
+            {
+                _canvas.SelectPoint(end);
+            }
+
+            _canvas.InvalidateCanvas();
+            RefreshTree();
+            LoadProperties();
+            UpdateStatus();
+        }
+
+        private void DeletePoint(DrawCoordinate point)
+        {
+            if (point == null)
+            {
+                return;
+            }
+
+            var shape = point.DrawShape;
+            if (shape == null)
+            {
+                return;
+            }
+
+            if (!shape.Points.Contains(point) ||
+                point.DrawType == DrawCoordinateType.BezierCurveSupport1 ||
+                point.DrawType == DrawCoordinateType.BezierCurveSupport2)
+            {
+                return;
+            }
+
+            SaveUndo();
+            shape.RemovePoint(point);
+            if (shape.Points.Count == 0)
+            {
+                _document.Shapes.Remove(shape);
+                _canvas.ResetInteraction();
+            }
+            else
+            {
+                _canvas.SelectShapes(new[] { shape });
+            }
+
+            _dirty = true;
+            _canvas.InvalidateCanvas();
+            RefreshTree();
+            LoadProperties();
+            UpdateStatus();
+        }
+
+        private void ConvertShapeToCurves(DrawShape shape)
+        {
+            if (shape == null || !shape.Points.Any(shape.IsLineSegment))
+            {
+                return;
+            }
+
+            SaveUndo();
+            shape.ConvertAllLinesToCurves();
+            _dirty = true;
+            _canvas.InvalidateCanvas();
+            RefreshTree();
+            LoadProperties();
+            UpdateStatus();
+        }
+
+        private void ConvertShapeToLines(DrawShape shape)
+        {
+            if (shape == null || !shape.Points.Any(shape.IsCurveSegment))
+            {
+                return;
+            }
+
+            SaveUndo();
+            var active = _canvas.ActivePoint;
+            if (active != null && (active.DrawType == DrawCoordinateType.BezierCurveSupport1 || active.DrawType == DrawCoordinateType.BezierCurveSupport2))
+            {
+                _canvas.SelectShapes(_canvas.SelectedShapes.ToList());
+            }
+
+            shape.ConvertAllCurvesToLines();
+            _dirty = true;
+            _codePreviewDirty = true;
+            _canvas.InvalidateCanvas();
+            RefreshTree();
+            LoadProperties();
+            UpdateStatus();
+        }
+
+        private void ToggleShapeEraser(DrawShape shape)
+        {
+            if (shape == null)
+            {
+                return;
+            }
+
+            SaveUndo();
+            shape.IsEraser = !shape.IsEraser;
+            _dirty = true;
+            _canvas.InvalidateCanvas();
+            RefreshTree();
+            LoadProperties();
+            UpdateStatus();
+        }
+
+        private void ToggleShapeVisibility(DrawShape shape)
+        {
+            if (shape == null)
+            {
+                return;
+            }
+
+            SaveUndo();
+            shape.Hidden = !shape.Hidden;
+            _dirty = true;
+            _codePreviewDirty = true;
+            _canvas.InvalidateCanvas();
+            RefreshTree();
+            LoadProperties();
+            UpdateStatus();
+        }
+
+        private void ToggleLayerVisibility(int layer)
+        {
+            var shapes = _document.Shapes.Where(s => s.Layer == layer).ToList();
+            if (shapes.Count == 0)
+            {
+                return;
+            }
+
+            SaveUndo();
+            var hide = !shapes.All(s => s.Hidden);
+            foreach (var shape in shapes)
+            {
+                shape.Hidden = hide;
+            }
+
+            _dirty = true;
+            _canvas.InvalidateCanvas();
+            RefreshTree();
+            LoadProperties();
+            UpdateStatus();
+        }
+
+        private void DeleteLayer(int layer)
+        {
+            var shapes = _document.Shapes.Where(s => s.Layer == layer).ToList();
+            if (shapes.Count == 0)
+            {
+                return;
+            }
+
+            SaveUndo();
+            foreach (var shape in shapes)
+            {
+                _document.Shapes.Remove(shape);
+            }
+
+            _canvas.ResetInteraction();
+            _dirty = true;
+            _canvas.InvalidateCanvas();
+            RefreshTree();
+            LoadProperties();
+            UpdateStatus();
+        }
+
+        private void MoveSelectedToLayer(int layer)
+        {
+            var targets = _canvas.SelectedShapes.ToList();
+            if (targets.Count == 0)
+            {
+                return;
+            }
+
+            SaveUndo();
+            foreach (var shape in targets)
+            {
+                shape.Layer = layer;
+            }
+
+            _canvas.CurrentLayer = layer;
+            _dirty = true;
+            _canvas.InvalidateCanvas();
+            RefreshTree();
+            LoadProperties();
+            UpdateStatus();
+        }
+
+        private void SelectShapeForContext(DrawShape shape)
+        {
+            if (shape == null)
+            {
+                return;
+            }
+
+            if (shape.GroupId != 0)
+            {
+                _canvas.SelectShapes(_document.Shapes.Where(s => s.GroupId == shape.GroupId));
+            }
+            else
+            {
+                _canvas.SelectShapes(new[] { shape });
+            }
+        }
+
+        private static ToolStripMenuItem ContextItem(string text, Action action, bool enabled = true)
+        {
+            var item = new ToolStripMenuItem(text) { Enabled = enabled };
+            item.Click += (sender, args) => action();
+            return item;
+        }
+
+        private static void ContextSeparator(ContextMenuStrip menu)
+        {
+            if (menu.Items.Count > 0 && !(menu.Items[menu.Items.Count - 1] is ToolStripSeparator))
+            {
+                menu.Items.Add(new ToolStripSeparator());
+            }
+        }
+
+        private void AddPointContextItems(ContextMenuStrip menu, DrawCoordinate point)
+        {
+            var shape = point == null ? null : point.DrawShape;
+            if (shape != null && shape.IsLineSegment(point))
+            {
+                menu.Items.Add(ContextItem(_l.DrawConvertToCurve, () => ConvertPointToCurve(point)));
+            }
+            else if (shape != null && shape.IsCurveSegment(point))
+            {
+                menu.Items.Add(ContextItem(_l.DrawConvertToLine, () => ConvertPointToLine(point)));
+            }
+
+            var isControl = point != null && (point.DrawType == DrawCoordinateType.BezierCurveSupport1 || point.DrawType == DrawCoordinateType.BezierCurveSupport2);
+            menu.Items.Add(ContextItem(_l.DrawDeletePoint, () => DeletePoint(point), !isControl));
+        }
+
+        private void AddShapeContextItems(ContextMenuStrip menu, DrawShape shape)
+        {
+            if (shape == null)
+            {
+                return;
+            }
+
+            menu.Items.Add(ContextItem("Duplicate", DuplicateSelection));
+            if (_canvas.SelectedShapes.Count >= 2)
+            {
+                menu.Items.Add(ContextItem(_l.DrawGroup, GroupSelection));
+            }
+
+            if (_canvas.SelectedShapes.Any(s => s.GroupId != 0))
+            {
+                menu.Items.Add(ContextItem(_l.DrawUngroup, UngroupSelection));
+            }
+
+            var moveToLayer = new ToolStripMenuItem(_l.DrawMoveToLayer);
+            var usedLayers = _document.Shapes.Select(s => s.Layer).Distinct().OrderBy(l => l).ToList();
+            var maxLayer = GetMaxLayer();
+            if (!usedLayers.Contains(maxLayer + 1))
+            {
+                usedLayers.Add(maxLayer + 1);
+            }
+
+            foreach (var layer in usedLayers)
+            {
+                var targetLayer = layer;
+                moveToLayer.DropDownItems.Add(ContextItem(string.Format(_l.DrawLayerX, layer), () => MoveSelectedToLayer(targetLayer)));
+            }
+
+            menu.Items.Add(moveToLayer);
+            ContextSeparator(menu);
+            menu.Items.Add(ContextItem(_l.DrawRotateClockwise, () => RotateSelection(90f)));
+            menu.Items.Add(ContextItem(_l.DrawRotateCounterClockwise, () => RotateSelection(-90f)));
+            menu.Items.Add(ContextItem(_l.DrawFlipHorizontal, () => FlipSelection(true)));
+            menu.Items.Add(ContextItem(_l.DrawFlipVertical, () => FlipSelection(false)));
+            menu.Items.Add(ContextItem(_l.DrawConvertShapeToCurves, () => ConvertShapeToCurves(shape), shape.Points.Any(shape.IsLineSegment)));
+            menu.Items.Add(ContextItem(_l.DrawConvertShapeToLines, () => ConvertShapeToLines(shape), shape.Points.Any(shape.IsCurveSegment)));
+            menu.Items.Add(ContextItem(_l.DrawUseShapeForErase, () => ToggleShapeEraser(shape)));
+            menu.Items.Add(ContextItem(shape.Hidden ? _l.DrawShowShape : _l.DrawHideShape, () => ToggleShapeVisibility(shape)));
+            ContextSeparator(menu);
+            menu.Items.Add(ContextItem(_l.DrawAddToLibrary.TrimEnd('.'), () => AddShapeToLibrary(shape)));
+            ContextSeparator(menu);
+            menu.Items.Add(ContextItem(_l.DrawDeleteShape, () => _canvas.DeleteSelection()));
+        }
+
+        private void AddLayerContextItems(ContextMenuStrip menu, int layer)
+        {
+            var shapes = _document.Shapes.Where(s => s.Layer == layer).ToList();
+            var hidden = shapes.Count > 0 && shapes.All(s => s.Hidden);
+            menu.Items.Add(ContextItem(hidden ? _l.DrawShowLayer : _l.DrawHideLayer, () => ToggleLayerVisibility(layer)));
+            menu.Items.Add(ContextItem(_l.DrawDeleteLayer, () => DeleteLayer(layer)));
+        }
+
+        private ToolStripMenuItem CreateBackgroundSubMenu()
+        {
+            var menu = new ToolStripMenuItem("Background");
+            var video = ContextItem(_l.DrawBackgroundVideoFrame, () => LoadVideoFrameBackgroundOrShowError(_videoSeconds), HasVideo);
+            var videoAt = ContextItem(_l.DrawBackgroundVideoFrameAt.TrimEnd('.'), PickVideoFrameAt, HasVideo);
+            var image = ContextItem(_l.DrawBackgroundImage.TrimEnd('.'), PickBackgroundImage);
+            var stretch = ContextItem(_l.DrawBackgroundStretch, ToggleBackgroundStretch);
+            stretch.Checked = _canvas.BackgroundStretch;
+            var none = ContextItem(_l.DrawBackgroundNone, ClearBackgroundImage, _hasBackground);
+            menu.DropDownItems.Add(video);
+            menu.DropDownItems.Add(videoAt);
+            menu.DropDownItems.Add(image);
+            menu.DropDownItems.Add(new ToolStripSeparator());
+            menu.DropDownItems.Add(stretch);
+            menu.DropDownItems.Add(none);
+            return menu;
+        }
+
+        private void AddCanvasContextItems(ContextMenuStrip menu)
+        {
+            menu.Items.Add(ContextItem("Undo", Undo, _undoStack.Count > 0));
+            menu.Items.Add(ContextItem("Redo", Redo, _redoStack.Count > 0));
+            if (_canvas.ActiveShape != null)
+            {
+                ContextSeparator(menu);
+                menu.Items.Add(ContextItem(_l.DrawCloseShape, () => _canvas.CloseShape()));
+                menu.Items.Add(ContextItem(_l.DrawCancelDrawing, () => _canvas.CancelDrawing()));
+            }
+
+            ContextSeparator(menu);
+            menu.Items.Add(ContextItem("Select all", () => _canvas.SelectAll(), _document.Shapes.Count > 0));
+            menu.Items.Add(ContextItem(_l.DrawZoomIn.TrimEnd('.'), () => _canvas.ZoomIn()));
+            menu.Items.Add(ContextItem(_l.DrawZoomOut.TrimEnd('.'), () => _canvas.ZoomOut()));
+            menu.Items.Add(ContextItem(_l.DrawResetView, () => _canvas.ResetView()));
+            var grid = ContextItem(_l.DrawToggleGrid, ToggleGrid);
+            grid.Checked = _canvas.ShowGrid;
+            menu.Items.Add(grid);
+            var preview = ContextItem(_l.DrawTogglePreview, TogglePreview);
+            preview.Checked = _showPreview;
+            menu.Items.Add(preview);
+            ContextSeparator(menu);
+            menu.Items.Add(ContextItem(_l.DrawImportSvg.TrimEnd('.'), ImportSvg));
+            menu.Items.Add(CreateBackgroundSubMenu());
+            if (_document.Shapes.Count > 0)
+            {
+                ContextSeparator(menu);
+                menu.Items.Add(ContextItem(_l.DrawClearAll, NewDocument));
+            }
+        }
+
+        private void CanvasMouseUp(object sender, MouseEventArgs e)
+        {
+            if (e.Button != MouseButtons.Right)
+            {
+                return;
+            }
+
+            _canvas.Focus();
+            DrawShape shape;
+            DrawCoordinate point;
+            _canvas.GetHitInfo(e.Location, out shape, out point);
+            var menu = new ContextMenuStrip();
+            if (point != null)
+            {
+                if (shape != null)
+                {
+                    SelectShapeForContext(shape);
+                    _canvas.SelectPoint(point);
+                }
+
+                AddPointContextItems(menu, point);
+                if (shape != null)
+                {
+                    ContextSeparator(menu);
+                    AddShapeContextItems(menu, shape);
+                }
+            }
+            else if (shape != null)
+            {
+                SelectShapeForContext(shape);
+                AddShapeContextItems(menu, shape);
+            }
+            else
+            {
+                AddCanvasContextItems(menu);
+            }
+
+            if (menu.Items.Count > 0)
+            {
+                menu.Show(_canvas, e.Location);
+            }
+        }
+
+        private void TreeShapesNodeMouseClick(object sender, TreeNodeMouseClickEventArgs e)
+        {
+            if (e.Button != MouseButtons.Right || e.Node == null)
+            {
+                return;
+            }
+
+            _treeShapes.SelectedNode = e.Node;
+            var menu = new ContextMenuStrip();
+            var layerTag = e.Node.Tag as LayerTag;
+            if (layerTag != null)
+            {
+                AddLayerContextItems(menu, layerTag.Layer);
+            }
+            else
+            {
+                var point = e.Node.Tag as DrawCoordinate;
+                if (point != null)
+                {
+                    if (point.DrawShape != null)
+                    {
+                        SelectShapeForContext(point.DrawShape);
+                    }
+
+                    _canvas.SelectPoint(point);
+                    AddPointContextItems(menu, point);
+                    if (point.DrawShape != null)
+                    {
+                        ContextSeparator(menu);
+                        AddShapeContextItems(menu, point.DrawShape);
+                    }
+                }
+                else
+                {
+                    var shape = e.Node.Tag as DrawShape;
+                    if (shape != null)
+                    {
+                        SelectShapeForContext(shape);
+                        AddShapeContextItems(menu, shape);
+                    }
+                }
+            }
+
+            if (menu.Items.Count > 0)
+            {
+                menu.Show(_treeShapes, _treeShapes.PointToClient(Cursor.Position));
+            }
+        }
+
+        private static string GetDroppedFile(DragEventArgs e)
+        {
+            if (!e.Data.GetDataPresent(DataFormats.FileDrop))
+            {
+                return null;
+            }
+
+            var files = e.Data.GetData(DataFormats.FileDrop) as string[];
+            if (files == null)
+            {
+                return null;
+            }
+
+            foreach (var file in files)
+            {
+                var ext = Path.GetExtension(file).ToLowerInvariant();
+                if (ext == ".svg" || ext == ".png" || ext == ".jpg" || ext == ".jpeg" || ext == ".bmp" || ext == ".gif" || ext == ".webp")
+                {
+                    return file;
+                }
+            }
+
+            return null;
+        }
+
+        private void FormDragEnter(object sender, DragEventArgs e)
+        {
+            e.Effect = GetDroppedFile(e) != null ? DragDropEffects.Copy : DragDropEffects.None;
+        }
+
+        private void FormDragDrop(object sender, DragEventArgs e)
+        {
+            var file = GetDroppedFile(e);
+            if (file == null)
+            {
+                return;
+            }
+
+            if (string.Equals(Path.GetExtension(file), ".svg", StringComparison.OrdinalIgnoreCase))
+            {
+                ImportSvgFile(file);
+            }
+            else
+            {
+                LoadImageBackground(file);
+            }
+        }
+
+        private void ImportSvgFile(string fileName)
+        {
+            try
+            {
+                var text = File.ReadAllText(fileName);
+                SaveUndo();
+                if (!_document.ImportSvgText(text))
+                {
+                    MessageBox.Show(this, _l.DrawSvgNoShapes, _l.DrawImportSvg.TrimEnd('.'), MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    _undoStack.RemoveAt(_undoStack.Count - 1);
+                    UpdateUndoButtons();
+                    return;
+                }
+
+                _canvas.ResetInteraction();
+                _codePreviewDirty = true;
+                var maxGroup = _document.Shapes.Max(s => s.GroupId);
+                _canvas.SelectShapes(_document.Shapes.Where(s => s.GroupId != 0 && s.GroupId == maxGroup));
+                _canvas.InvalidateCanvas();
+                _dirty = true;
+                RefreshTree();
+                LoadProperties();
+                UpdateStatus();
+            }
+            catch (Exception exception)
+            {
+                MessageBox.Show(this, exception.Message, LanguageSettings.Current.General.Error, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
         private void UpdateStatus()
         {
             if (_labelStatusPosition == null)
@@ -2130,7 +3539,26 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             _labelStatusPosition.Text = FormattableString.Invariant($"{string.Format(_l.DrawPositionXY, (int)Math.Round(_lastPointer.X), (int)Math.Round(_lastPointer.Y))}");
             _labelStatusShapes.Text = string.Format(_l.DrawXShapes, _document.Shapes.Count) +
                 (_canvas.SelectedShapes.Count > 0 ? " - " + _canvas.SelectedShapes.Count + " " + _l.DrawSelectedShape : string.Empty);
+            _labelStatusPreview.Text = _previewStatusText;
             _labelStatusZoom.Text = _l.DrawZoom + " " + FormattableString.Invariant($"{_canvas.ZoomPercent:0}%");
+            UpdateCodePreview();
+        }
+
+        private void UpdateCodePreview()
+        {
+            if (_labelCodePreview == null || !_codePreviewDirty)
+            {
+                return;
+            }
+
+            _codePreviewDirty = false;
+            var code = _document.GenerateAssaCode();
+            if (code.Length > 400)
+            {
+                code = code.Substring(0, 400) + "...";
+            }
+
+            _labelCodePreview.Text = code;
         }
 
         private void AssaDrawKeyDown(object sender, KeyEventArgs e)
@@ -2185,7 +3613,7 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             }
             else if (e.KeyCode == Keys.F9)
             {
-                ToggleAnimationPlayback();
+                TogglePreview();
                 e.Handled = true;
             }
             else if (e.KeyCode == Keys.V && e.Modifiers == Keys.None)
@@ -2282,7 +3710,21 @@ namespace Nikse.SubtitleEdit.Forms.Assa
 
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
+            if (!_okPressed && !_closingConfirmed && _dirty)
+            {
+                var result = MessageBox.Show(this, _l.DrawDiscardChanges, _l.AssaDraw, MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                if (result != DialogResult.Yes)
+                {
+                    e.Cancel = true;
+                    base.OnFormClosing(e);
+                    return;
+                }
+
+                _closingConfirmed = true;
+            }
+
             StopAnimation();
+            StopPreview();
             base.OnFormClosing(e);
         }
 
@@ -2290,32 +3732,23 @@ namespace Nikse.SubtitleEdit.Forms.Assa
         {
             base.OnFormClosed(e);
             _animationTimer.Dispose();
+            _previewTimer.Dispose();
+            if (_previewImage != null)
+            {
+                _previewImage.Dispose();
+                _previewImage = null;
+            }
+
             if (_backgroundImage != null)
             {
                 _backgroundImage.Dispose();
                 _backgroundImage = null;
             }
-        }
 
-        private void ApplyBackgroundImageFromPath(string path)
-        {
-            // helper kept for tests / future drag-drop
-            try
+            if (_boldTreeFont != null)
             {
-                using (var stream = File.OpenRead(path))
-                using (var image = Image.FromStream(stream))
-                {
-                    _backgroundImage = new Bitmap(image);
-                }
-
-                _canvas.BackgroundImage = _backgroundImage;
-                _canvas.BackgroundOpacity = (double)_numericBackgroundOpacity.Value;
-                _canvas.BackgroundStretch = _checkBackgroundStretch.Checked;
-                _canvas.InvalidateCanvas();
-            }
-            catch
-            {
-                // ignore
+                _boldTreeFont.Dispose();
+                _boldTreeFont = null;
             }
         }
 

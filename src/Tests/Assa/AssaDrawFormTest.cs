@@ -5,6 +5,7 @@ using Nikse.SubtitleEdit.Core.SubtitleFormats;
 using Nikse.SubtitleEdit.Forms.Assa;
 using System;
 using System.Drawing;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Threading;
@@ -125,6 +126,125 @@ namespace Tests.Assa
             if (error != null)
             {
                 throw new Exception("AssaDraw form test failed", error);
+            }
+        }
+
+        [TestMethod]
+        public void Form_LoadsAndRemovesUserShapeLibrary()
+        {
+            Exception error = null;
+            var thread = new Thread(() =>
+            {
+                var file = Path.Combine(Path.GetTempPath(), "assadraw_form_shapes_" + Guid.NewGuid().ToString("N") + ".xml");
+                try
+                {
+                    var template = AssaDrawDocument.MakeRectangle(0, 0, 100, 80, 0, Color.Orange);
+                    AssaDrawShapeStore.Add("Saved shape", new[] { template }, file);
+                    var subtitle = new Subtitle { Header = AdvancedSubStationAlpha.DefaultHeader };
+                    using (var form = new AssaDraw(subtitle, 2000, null, null, 0, file))
+                    {
+                        var combo = Field<ComboBox>(form, "_comboCategory");
+                        var list = Field<ListBox>(form, "_listShapes");
+                        var category = combo.Items.Cast<object>().OfType<object>()
+                            .Select(o => o as object)
+                            .ToList();
+                        var myShapesIndex = -1;
+                        for (var i = 0; i < combo.Items.Count; i++)
+                        {
+                            var text = combo.Items[i].ToString();
+                            if (text == "My shapes" || text.Contains("My shapes"))
+                            {
+                                myShapesIndex = i;
+                                break;
+                            }
+                        }
+
+                        Assert.IsTrue(myShapesIndex >= 0, "My shapes category should be present");
+                        combo.SelectedIndex = myShapesIndex;
+                        Assert.AreEqual(1, list.Items.Count);
+                        Assert.AreEqual("Saved shape", list.Items[0].ToString());
+                        list.SelectedIndex = 0;
+                        Call(form, "RemoveSelectedLibraryShape");
+                        Assert.AreEqual(0, AssaDrawShapeStore.Load(file).Count);
+                        var myShapesStillPresent = false;
+                        for (var i = 0; i < combo.Items.Count; i++)
+                        {
+                            if (combo.Items[i].ToString().Contains("My shapes"))
+                            {
+                                myShapesStillPresent = true;
+                                break;
+                            }
+                        }
+
+                        Assert.IsFalse(myShapesStillPresent);
+                    }
+                }
+                catch (Exception exception)
+                {
+                    error = exception;
+                }
+                finally
+                {
+                    if (File.Exists(file))
+                    {
+                        File.Delete(file);
+                    }
+                }
+            });
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            thread.Join();
+            if (error != null)
+            {
+                throw new Exception("AssaDraw user shape library test failed", error);
+            }
+        }
+
+        [TestMethod]
+        public void Form_PointEditingAndCurveConversion()
+        {
+            Exception error = null;
+            var thread = new Thread(() =>
+            {
+                try
+                {
+                    var subtitle = new Subtitle { Header = AdvancedSubStationAlpha.DefaultHeader };
+                    using (var form = new AssaDraw(subtitle, 2000))
+                    {
+                        var shape = AssaDrawDocument.MakeRectangle(100, 100, 200, 100, 0, Color.Red);
+                        form.Document.Shapes.Add(shape);
+                        Call(form, "RefreshTree");
+                        form.Canvas.SelectPoint(shape.Points[0]);
+                        var pointX = Field<NumericUpDown>(form, "_numericPointX");
+                        var pointGroup = Field<GroupBox>(form, "_groupPoint");
+                        Assert.IsTrue(pointGroup.Enabled);
+                        pointX.Value = 125;
+                        Assert.AreEqual(125, shape.Points[0].X, 1);
+
+                        var tree = Field<TreeView>(form, "_treeShapes");
+                        Assert.IsTrue(tree.Nodes[0].Nodes[0].Nodes.Count >= 4);
+                        Call(form, "RefreshTree");
+                        form.Canvas.SelectPoint(shape.Points[1]);
+                        Call(form, "ConvertPointToCurve", shape.Points[1]);
+                        Assert.IsTrue(shape.Points.Count > 4);
+                        var convertedEnd = shape.Points[3];
+                        Call(form, "ConvertPointToLine", convertedEnd);
+                        Assert.AreEqual(4, shape.Points.Count);
+                        Call(form, "DeletePoint", shape.Points[3]);
+                        Assert.AreEqual(3, shape.Points.Count);
+                    }
+                }
+                catch (Exception exception)
+                {
+                    error = exception;
+                }
+            });
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            thread.Join();
+            if (error != null)
+            {
+                throw new Exception("AssaDraw point editing test failed", error);
             }
         }
 
