@@ -1,3 +1,4 @@
+using Nikse.SubtitleEdit.Core.Common;
 using Nikse.SubtitleEdit.Core.SubtitleFormats;
 using System;
 using System.Drawing;
@@ -45,6 +46,17 @@ namespace Nikse.SubtitleEdit.Core.Assa
 
             return PositionTagRegex.Replace(text, string.Empty).Replace("{}", string.Empty);
         }
+
+        /// <summary>
+        /// Clones a paragraph that an effect passes through unchanged, so the returned list never
+        /// aliases the caller's working set.
+        /// </summary>
+        public static Paragraph PassThrough(Paragraph paragraph) => new Paragraph(paragraph, true);
+
+        /// <summary>
+        /// Returns a new time code shifted by the given number of milliseconds.
+        /// </summary>
+        public static TimeCode AddMilliseconds(TimeCode time, double milliseconds) => new TimeCode(time.TotalMilliseconds + milliseconds);
 
         /// <summary>
         /// Formats a System.Drawing color as an ASS primary/secondary color value (BGR order).
