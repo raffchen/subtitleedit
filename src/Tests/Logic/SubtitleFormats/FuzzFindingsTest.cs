@@ -18,5 +18,51 @@ namespace Tests.Logic.SubtitleFormats
             Assert.IsNotNull(list);
             Assert.IsFalse(isMine);
         }
+
+        private const string NetflixBareAmpersand =
+            "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" +
+            "<tt xmlns=\"http://www.w3.org/ns/ttml\" xmlns:ttm=\"http://www.w3.org/ns/ttml#metadata\" xmlns:tts=\"http://www.w3.org/ns/ttml#styling\" xml:lang=\"en\">\n" +
+            "  <head><metadata><ttm:title>Netflix Subtitle</ttm:title></metadata></head>\n" +
+            "  <body><div>\n" +
+            "    <p begin=\"00:00:01.000\" end=\"00:00:03.500\">Tom & Jerry</p>\n" +
+            "  </div></body>\n" +
+            "</tt>";
+
+        private const string SmpteTt2052BareAmpersand =
+            "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" +
+            "<tt xmlns=\"http://www.w3.org/ns/ttml\" xmlns:tts=\"http://www.w3.org/ns/ttml#styling\" xmlns:smpte=\"http://www.smpte-ra.org/schemas/2052-1/2010/smpte-tt\" xmlns:m608=\"http://www.smpte-ra.org/schemas/2052-1/2010/smpte-tt#cea608\" xml:lang=\"en\">\n" +
+            "  <body><div>\n" +
+            "    <p begin=\"00:00:01.000\" end=\"00:00:03.500\">Tom & Jerry</p>\n" +
+            "  </div></body>\n" +
+            "</tt>";
+
+        [TestMethod]
+        [DataRow(NetflixBareAmpersand, ".dfxp", true)]
+        [DataRow(SmpteTt2052BareAmpersand, ".xml", false)]
+        public void TimedTextRepairedXmlIsDetectedWithoutStackOverflow(string xml, string extension, bool isNetflix)
+        {
+            var lines = xml.SplitToLines();
+            var fileName = "test" + extension;
+
+            Assert.IsFalse(new TimedText10().IsMine(lines, fileName));
+            if (isNetflix)
+            {
+                Assert.IsTrue(new NetflixTimedText().IsMine(lines, fileName));
+                Assert.IsFalse(new SmpteTt2052().IsMine(lines, fileName));
+                var subtitle = new Subtitle();
+                new NetflixTimedText().LoadSubtitle(subtitle, lines, fileName);
+                Assert.AreEqual(1, subtitle.Paragraphs.Count);
+                Assert.AreEqual("Tom & Jerry", subtitle.Paragraphs[0].Text);
+            }
+            else
+            {
+                Assert.IsTrue(new SmpteTt2052().IsMine(lines, fileName));
+                Assert.IsFalse(new NetflixTimedText().IsMine(lines, fileName));
+                var subtitle = new Subtitle();
+                new SmpteTt2052().LoadSubtitle(subtitle, lines, fileName);
+                Assert.AreEqual(1, subtitle.Paragraphs.Count);
+                Assert.AreEqual("Tom & Jerry", subtitle.Paragraphs[0].Text);
+            }
+        }
     }
 }
