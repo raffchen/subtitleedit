@@ -1,4 +1,5 @@
-﻿using Nikse.SubtitleEdit.Core.Common;
+using Nikse.SubtitleEdit.Core.Assa;
+using Nikse.SubtitleEdit.Core.Common;
 using Nikse.SubtitleEdit.Core.SubtitleFormats;
 using Nikse.SubtitleEdit.Logic;
 using System;
@@ -66,6 +67,8 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             columnHeaderFileName.Text = LanguageSettings.Current.RestoreAutoBackup.FileName;
             columnHeaderType.Text = LanguageSettings.Current.PluginsGet.Type;
             columnHeaderFileSize.Text = LanguageSettings.Current.General.Size;
+            toolStripMenuItemCopyFontToFonts.Text = LanguageSettings.Current.AssaAttachments.CopyToFontsFolder;
+            toolStripMenuItemCopyFontName.Text = LanguageSettings.Current.AssaAttachments.CopyFontName;
 
             Text = LanguageSettings.Current.AssaAttachments.Title;
             buttonAttachFile.Text = LanguageSettings.Current.AssaAttachments.AttachFiles;
@@ -89,7 +92,21 @@ namespace Nikse.SubtitleEdit.Forms.Assa
                 var s = line.Trim();
                 if (attachmentOn)
                 {
-                    if (s == "[V4+ Styles]" || s == "[V4 Styles]" || s == "[Events]")
+                    if (s.Equals("[Fonts]", StringComparison.OrdinalIgnoreCase))
+                    {
+                        AddToListIfNotEmpty(attachmentContent.ToString(), attachmentFileName, attachments, category);
+                        attachmentContent = new StringBuilder();
+                        attachmentFileName = string.Empty;
+                        category = "[Fonts]";
+                    }
+                    else if (s.Equals("[Graphics]", StringComparison.OrdinalIgnoreCase))
+                    {
+                        AddToListIfNotEmpty(attachmentContent.ToString(), attachmentFileName, attachments, category);
+                        attachmentContent = new StringBuilder();
+                        attachmentFileName = string.Empty;
+                        category = "[Graphics]";
+                    }
+                    else if (s == "[V4+ Styles]" || s == "[V4 Styles]" || s == "[Events]")
                     {
                         AddToListIfNotEmpty(attachmentContent.ToString(), attachmentFileName, attachments, category);
                         attachmentOn = false;
@@ -102,7 +119,7 @@ namespace Nikse.SubtitleEdit.Forms.Assa
                         attachmentContent = new StringBuilder();
                         attachmentFileName = string.Empty;
                     }
-                    else if (s.StartsWith("filename:") || s.StartsWith("fontname:"))
+                    else if (s.StartsWith("filename:", StringComparison.OrdinalIgnoreCase) || s.StartsWith("fontname:", StringComparison.OrdinalIgnoreCase))
                     {
                         AddToListIfNotEmpty(attachmentContent.ToString(), attachmentFileName, attachments, category);
                         attachmentContent = new StringBuilder();
@@ -113,9 +130,9 @@ namespace Nikse.SubtitleEdit.Forms.Assa
                         attachmentContent.AppendLine(s);
                     }
                 }
-                else if (s == "[Fonts]" || s == "[Graphics]")
+                else if (s.Equals("[Fonts]", StringComparison.OrdinalIgnoreCase) || s.Equals("[Graphics]", StringComparison.OrdinalIgnoreCase))
                 {
-                    category = s;
+                    category = s.Equals("[Fonts]", StringComparison.OrdinalIgnoreCase) ? "[Fonts]" : "[Graphics]";
                     attachmentOn = true;
                     attachmentContent = new StringBuilder();
                     attachmentFileName = string.Empty;
@@ -131,8 +148,15 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             var content = attachmentContent.Trim();
             if (!string.IsNullOrWhiteSpace(attachmentFileName) && !string.IsNullOrEmpty(content))
             {
-                var bytes = UUEncoding.UUDecode(content);
-                attachments.Add(new AssaAttachment { FileName = attachmentFileName, Bytes = bytes, Category = category, Content = content });
+                try
+                {
+                    var bytes = UUEncoding.UUDecode(content);
+                    attachments.Add(new AssaAttachment { FileName = Path.GetFileName(attachmentFileName), Bytes = bytes, Category = category, Content = content });
+                }
+                catch
+                {
+                    // malformed attachment payload - skip it rather than failing the whole dialog
+                }
             }
         }
 
@@ -160,6 +184,67 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             return "Unknown";
         }
 
+        private static bool IsFontFileName(string fileName)
+        {
+            return string.Equals(Path.GetExtension(fileName), ".ttf", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private bool IsFontAttachment(AssaAttachment attachment)
+        {
+            return IsFontFileName(attachment.FileName) ||
+                   string.Equals(attachment.Category, "[Fonts]", StringComparison.OrdinalIgnoreCase) ||
+                   attachment.Category == LanguageSettings.Current.AssaAttachments.Font;
+        }
+
+        private AssaAttachment GetSelectedAttachment()
+        {
+            if (listViewAttachments.SelectedItems.Count == 0)
+            {
+                return null;
+            }
+
+            var index = listViewAttachments.SelectedItems[0].Index;
+            return index >= 0 && index < _attachments.Count ? _attachments[index] : null;
+        }
+
+        private string GetFontName(byte[] fontBytes)
+        {
+            if (fontBytes == null || fontBytes.Length == 0)
+            {
+                return null;
+            }
+
+            var privateFontCollection = new PrivateFontCollection();
+            var handle = GCHandle.Alloc(fontBytes, GCHandleType.Pinned);
+            try
+            {
+                var pointer = handle.AddrOfPinnedObject();
+                privateFontCollection.AddMemoryFont(pointer, fontBytes.Length);
+                return privateFontCollection.Families.FirstOrDefault()?.Name;
+            }
+            catch
+            {
+                return null;
+            }
+            finally
+            {
+                handle.Free();
+                privateFontCollection.Dispose();
+            }
+        }
+
+        private void UpdateSummary()
+        {
+            var fontCount = _attachments.Count(IsFontAttachment);
+            var graphicsCount = _attachments.Count - fontCount;
+            var totalBytes = _attachments.Sum(a => (long)a.Bytes.Length);
+            labelSummary.Text = string.Format(
+                LanguageSettings.Current.AssaAttachments.AttachmentsSummary,
+                fontCount,
+                graphicsCount,
+                Utilities.FormatBytesToDisplayFileSize(totalBytes));
+        }
+
         private void listViewAttachments_SelectedIndexChanged(object sender, EventArgs e)
         {
             if (_loading)
@@ -180,15 +265,16 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             }
 
             var item = listViewAttachments.SelectedItems[0];
+            var attachment = _attachments[item.Index];
             pictureBoxPreview.ContextMenuStrip = null;
-            if (item.SubItems[1].Text == LanguageSettings.Current.AssaAttachments.Font)
+            if (IsFontAttachment(attachment))
             {
-                ShowFont(_attachments[listViewAttachments.SelectedItems[0].Index].Bytes);
+                ShowFont(attachment.Bytes);
                 pictureBoxPreview.ContextMenuStrip = contextMenuStripPreview;
             }
             else if (item.SubItems[1].Text == LanguageSettings.Current.AssaAttachments.Graphics)
             {
-                ShowImage(_attachments[listViewAttachments.SelectedItems[0].Index].Bytes, item.SubItems[0].Text);
+                ShowImage(attachment.Bytes, item.SubItems[0].Text);
             }
 
             UpdateAfterListViewChange();
@@ -314,15 +400,30 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             foreach (var fileName in openFileDialog1.FileNames)
             {
                 var attachmentFileName = Path.GetFileName(fileName);
-                var attachmentContent = UUEncoding.UUEncode(FileUtil.ReadAllBytesShared(fileName));
                 var ext = Path.GetExtension(attachmentFileName)?.ToLowerInvariant();
-                if (ext == ".ttf")
+                var category = IsFontFileName(attachmentFileName) ? "[Fonts]" : "[Graphics]";
+                if ((ext == ".ttf" || _imageExtensions.Contains(ext)) &&
+                    (_attachments.Any(a => IsFontAttachment(a) == IsFontFileName(attachmentFileName) &&
+                                          string.Equals(Path.GetFileName(a.FileName), attachmentFileName, StringComparison.OrdinalIgnoreCase)) ||
+                     newAttachments.Any(a => string.Equals(Path.GetFileName(a.FileName), attachmentFileName, StringComparison.OrdinalIgnoreCase))))
                 {
-                    AddToListIfNotEmpty(attachmentContent, attachmentFileName, newAttachments, GetType(attachmentFileName));
+                    skipFiles.Add(attachmentFileName);
+                    skipCount++;
+                    continue;
                 }
-                else if (_imageExtensions.Contains(ext))
+
+                if (ext == ".ttf" || _imageExtensions.Contains(ext))
                 {
-                    AddToListIfNotEmpty(attachmentContent, attachmentFileName, newAttachments, GetType(attachmentFileName));
+                    try
+                    {
+                        var attachmentContent = UUEncoding.UUEncode(FileUtil.ReadAllBytesShared(fileName));
+                        AddToListIfNotEmpty(attachmentContent, attachmentFileName, newAttachments, category);
+                    }
+                    catch
+                    {
+                        skipFiles.Add(attachmentFileName);
+                        skipCount++;
+                    }
                 }
                 else
                 {
@@ -487,6 +588,7 @@ namespace Nikse.SubtitleEdit.Forms.Assa
         private void UpdateAfterListViewChange()
         {
             buttonExport.Enabled = listViewAttachments.SelectedItems.Count == 1;
+            UpdateSummary();
             if (listViewAttachments.Items.Count > 0)
             {
                 return;
@@ -628,6 +730,42 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             buttonImport_Click(null, null);
         }
 
+        private void toolStripMenuItemCopyFontToFonts_Click(object sender, EventArgs e)
+        {
+            var attachment = GetSelectedAttachment();
+            if (attachment == null || !IsFontAttachment(attachment))
+            {
+                return;
+            }
+
+            try
+            {
+                Directory.CreateDirectory(Configuration.FontsDirectory);
+                var target = Path.Combine(Configuration.FontsDirectory, Path.GetFileName(attachment.FileName));
+                File.WriteAllBytes(target, attachment.Bytes);
+                MessageBox.Show(string.Format(LanguageSettings.Current.AssaAttachments.FontFilesCopiedToFolder, 1, Configuration.FontsDirectory));
+            }
+            catch (Exception exception)
+            {
+                MessageBox.Show(exception.Message, LanguageSettings.Current.General.Error, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void toolStripMenuItemCopyFontName_Click(object sender, EventArgs e)
+        {
+            var attachment = GetSelectedAttachment();
+            if (attachment == null || !IsFontAttachment(attachment))
+            {
+                return;
+            }
+
+            var fontName = GetFontName(attachment.Bytes) ?? Path.GetFileNameWithoutExtension(attachment.FileName);
+            if (!string.IsNullOrEmpty(fontName))
+            {
+                Clipboard.SetText(fontName);
+            }
+        }
+
         private void buttonExport_Click(object sender, EventArgs e)
         {
             if (listViewAttachments.SelectedItems.Count == 0)
@@ -684,7 +822,7 @@ namespace Nikse.SubtitleEdit.Forms.Assa
         {
             var sb = new StringBuilder();
 
-            var fonts = _attachments.Where(p => p.Category == "[Fonts]" || p.Category == LanguageSettings.Current.AssaAttachments.Font).ToList();
+            var fonts = _attachments.Where(IsFontAttachment).ToList();
             if (fonts.Count > 0)
             {
                 sb.AppendLine("[Fonts]");
@@ -696,7 +834,7 @@ namespace Nikse.SubtitleEdit.Forms.Assa
                 sb.AppendLine();
             }
 
-            var graphics = _attachments.Where(p => p.Category != "[Fonts]" && p.Category != LanguageSettings.Current.AssaAttachments.Font).ToList();
+            var graphics = _attachments.Where(p => !IsFontAttachment(p)).ToList();
             if (graphics.Count > 0)
             {
                 sb = new StringBuilder(sb.ToString().Trim());
@@ -758,6 +896,10 @@ namespace Nikse.SubtitleEdit.Forms.Assa
 
         private void contextMenuStripAttachments_Opening(object sender, System.ComponentModel.CancelEventArgs e)
         {
+            var selected = GetSelectedAttachment();
+            var selectedFont = selected != null && IsFontAttachment(selected);
+            toolStripMenuItemCopyFontToFonts.Visible = selectedFont;
+            toolStripMenuItemCopyFontName.Visible = selectedFont;
             toolStripMenuItemStorageRemove.Visible = listViewAttachments.SelectedItems.Count > 0;
             toolStripMenuItemStorageRemoveAll.Visible = listViewAttachments.Items.Count > 1;
             toolStripSeparator7.Visible = listViewAttachments.SelectedItems.Count > 0 || listViewAttachments.Items.Count > 1;

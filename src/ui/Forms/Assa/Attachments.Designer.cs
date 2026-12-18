@@ -1,4 +1,4 @@
-﻿
+
 namespace Nikse.SubtitleEdit.Forms.Assa
 {
     sealed partial class Attachments
@@ -37,6 +37,8 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             this.contextMenuStripAttachments = new System.Windows.Forms.ContextMenuStrip(this.components);
             this.toolStripMenuItemStorageRemove = new System.Windows.Forms.ToolStripMenuItem();
             this.toolStripMenuItemStorageRemoveAll = new System.Windows.Forms.ToolStripMenuItem();
+            this.toolStripMenuItemCopyFontToFonts = new System.Windows.Forms.ToolStripMenuItem();
+            this.toolStripMenuItemCopyFontName = new System.Windows.Forms.ToolStripMenuItem();
             this.toolStripSeparator7 = new System.Windows.Forms.ToolStripSeparator();
             this.toolStripMenuItemStorageMoveUp = new System.Windows.Forms.ToolStripMenuItem();
             this.toolStripMenuItemStorageMoveDown = new System.Windows.Forms.ToolStripMenuItem();
@@ -60,6 +62,7 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             this.setPreviewTextToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.buttonImport = new System.Windows.Forms.Button();
             this.labelFontsAndImages = new System.Windows.Forms.Label();
+            this.labelSummary = new System.Windows.Forms.Label();
             this.contextMenuStripAttachments.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBoxPreview)).BeginInit();
             this.contextMenuStripPreview.SuspendLayout();
@@ -105,6 +108,8 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             this.contextMenuStripAttachments.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.toolStripMenuItemStorageRemove,
             this.toolStripMenuItemStorageRemoveAll,
+            this.toolStripMenuItemCopyFontToFonts,
+            this.toolStripMenuItemCopyFontName,
             this.toolStripSeparator7,
             this.toolStripMenuItemStorageMoveUp,
             this.toolStripMenuItemStorageMoveDown,
@@ -115,7 +120,7 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             this.importToolStripMenuItem,
             this.toolStripMenuItemStorageExport});
             this.contextMenuStripAttachments.Name = "contextMenuStrip1";
-            this.contextMenuStripAttachments.Size = new System.Drawing.Size(216, 236);
+            this.contextMenuStripAttachments.Size = new System.Drawing.Size(216, 280);
             this.contextMenuStripAttachments.Opening += new System.ComponentModel.CancelEventHandler(this.contextMenuStripAttachments_Opening);
             // 
             // toolStripMenuItemStorageRemove
@@ -132,6 +137,20 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             this.toolStripMenuItemStorageRemoveAll.Size = new System.Drawing.Size(215, 22);
             this.toolStripMenuItemStorageRemoveAll.Text = "Remove all";
             this.toolStripMenuItemStorageRemoveAll.Click += new System.EventHandler(this.toolStripMenuItemStorageRemoveAll_Click);
+            // 
+            // toolStripMenuItemCopyFontToFonts
+            // 
+            this.toolStripMenuItemCopyFontToFonts.Name = "toolStripMenuItemCopyFontToFonts";
+            this.toolStripMenuItemCopyFontToFonts.Size = new System.Drawing.Size(215, 22);
+            this.toolStripMenuItemCopyFontToFonts.Text = "Copy to font collector";
+            this.toolStripMenuItemCopyFontToFonts.Click += new System.EventHandler(this.toolStripMenuItemCopyFontToFonts_Click);
+            // 
+            // toolStripMenuItemCopyFontName
+            // 
+            this.toolStripMenuItemCopyFontName.Name = "toolStripMenuItemCopyFontName";
+            this.toolStripMenuItemCopyFontName.Size = new System.Drawing.Size(215, 22);
+            this.toolStripMenuItemCopyFontName.Text = "Copy font name";
+            this.toolStripMenuItemCopyFontName.Click += new System.EventHandler(this.toolStripMenuItemCopyFontName_Click);
             // 
             // toolStripSeparator7
             // 
@@ -324,11 +343,22 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             this.labelFontsAndImages.TabIndex = 14;
             this.labelFontsAndImages.Text = "labelFontsAndImages";
             // 
+            // labelSummary
+            // 
+            this.labelSummary.AutoSize = true;
+            this.labelSummary.ForeColor = System.Drawing.SystemColors.GrayText;
+            this.labelSummary.Location = new System.Drawing.Point(160, 19);
+            this.labelSummary.Name = "labelSummary";
+            this.labelSummary.Size = new System.Drawing.Size(60, 13);
+            this.labelSummary.TabIndex = 15;
+            this.labelSummary.Text = "";
+            // 
             // Attachments
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(894, 495);
+            this.Controls.Add(this.labelSummary);
             this.Controls.Add(this.labelFontsAndImages);
             this.Controls.Add(this.labelImageResizedToFit);
             this.Controls.Add(this.textBoxInfo);
@@ -390,5 +420,8 @@ namespace Nikse.SubtitleEdit.Forms.Assa
         private System.Windows.Forms.ToolStripMenuItem setPreviewTextToolStripMenuItem;
         private System.Windows.Forms.Button buttonImport;
         private System.Windows.Forms.Label labelFontsAndImages;
+        private System.Windows.Forms.Label labelSummary;
+        private System.Windows.Forms.ToolStripMenuItem toolStripMenuItemCopyFontToFonts;
+        private System.Windows.Forms.ToolStripMenuItem toolStripMenuItemCopyFontName;
     }
 }
