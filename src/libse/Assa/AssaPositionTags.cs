@@ -2,6 +2,7 @@ using Nikse.SubtitleEdit.Core.SubtitleFormats;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -63,14 +64,39 @@ namespace Nikse.SubtitleEdit.Core.Assa
         /// </summary>
         public static string ApplyPositionTags(string text, string tags)
         {
+            return ApplyPositionTags(text, tags, true);
+        }
+
+        public static string ApplyPositionTags(string text, string tags, bool removeRotation)
+        {
             var rest = PosRegex.Replace(text ?? string.Empty, string.Empty);
-            rest = RemoveOutsideTransforms(rest, FrzRegex).Replace("{}", string.Empty);
+            if (removeRotation)
+            {
+                rest = RemoveOutsideTransforms(rest, FrzRegex);
+            }
+
+            rest = rest.Replace("{}", string.Empty);
             if (rest.StartsWith("{\\", StringComparison.Ordinal) && rest.IndexOf('}') > 0)
             {
                 return "{" + tags + rest.Substring(1);
             }
 
             return "{" + tags + "}" + rest;
+        }
+
+        /// <summary>
+        /// Removes tag names such as frx/fry/frz/fax/fay from override blocks, but leaves
+        /// tags inside \t(...) animations untouched. Empty blocks left behind are removed.
+        /// </summary>
+        public static string RemoveTagsOutsideTransforms(string text, params string[] tagNames)
+        {
+            if (string.IsNullOrEmpty(text) || tagNames == null || tagNames.Length == 0)
+            {
+                return text ?? string.Empty;
+            }
+
+            var pattern = @"\\(" + string.Join("|", tagNames.Select(Regex.Escape)) + @")\(?[\d+\-\.]*\)?";
+            return RemoveOutsideTransforms(text, new Regex(pattern, RegexOptions.Compiled)).Replace("{}", string.Empty);
         }
 
         /// <summary>

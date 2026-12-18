@@ -38,6 +38,19 @@ namespace Tests.Assa
         }
 
         [TestMethod]
+        public void ApplyPositionTags_CanKeepExistingRotation()
+        {
+            Assert.AreEqual("{\\pos(10,20)\\frz30}Hi", AssaPositionTags.ApplyPositionTags("{\\frz30}Hi", "\\pos(10,20)", false));
+        }
+
+        [TestMethod]
+        public void RemoveTagsOutsideTransforms_KeepsAnimatedTag()
+        {
+            var result = AssaPositionTags.RemoveTagsOutsideTransforms("{\\frx5\\t(0,1000,\\frz360)\\fax10}Hi", "frx", "frz", "fax");
+            Assert.AreEqual("{\\t(0,1000,\\frz360)}Hi", result);
+        }
+
+        [TestMethod]
         public void BuildPositionTags_AddsRotationWhenNeeded()
         {
             Assert.AreEqual("\\pos(10,20)", AssaPositionTags.BuildPositionTags(10, 20, 0, 0));
