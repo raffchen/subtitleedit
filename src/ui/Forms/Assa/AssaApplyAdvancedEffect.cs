@@ -15,22 +15,6 @@ namespace Nikse.SubtitleEdit.Forms.Assa
 {
     public sealed partial class AssaApplyAdvancedEffect : Form
     {
-        private sealed class EffectItem
-        {
-            public IAdvancedEffectDisplay Effect { get; }
-            public string Name { get; }
-            public string Description { get; }
-
-            public EffectItem(IAdvancedEffectDisplay effect, string name, string description)
-            {
-                Effect = effect;
-                Name = name;
-                Description = description;
-            }
-
-            public override string ToString() => Name;
-        }
-
         private sealed class CategoryItem
         {
             public AdvancedEffectCategory Category { get; }
@@ -86,14 +70,17 @@ namespace Nikse.SubtitleEdit.Forms.Assa
         private readonly List<IAdvancedEffectDisplay> _allEffects;
         private readonly List<IAdvancedEffectDisplay> _effects;
         private readonly List<CategoryItem> _categories = new List<CategoryItem>();
+        private readonly List<AdvancedEffectTile> _effectTiles = new List<AdvancedEffectTile>();
         private readonly VideoPlayerContainer _videoPlayerContainer;
+        private readonly AdvancedEffectPreviewControl _largePreview;
+        private readonly ToolTip _toolTip;
 
         private VideoInfo _videoInfo;
         private IAdvancedEffectDisplay _currentEffect;
         private Subtitle _previewSubtitle;
         private bool _isInitializing;
-        private bool _isFiltering;
         private bool _videoLoaded;
+        private bool _videoFileExists;
         private bool _closing;
 
         public AssaApplyAdvancedEffect(Subtitle subtitle, int[] selectedIndices, string videoFileName, VideoInfo videoInfo, WavePeakData wavePeaks)
@@ -144,6 +131,14 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             };
             panelPreview.Controls.Add(_videoPlayerContainer);
             _videoPlayerContainer.TryLoadGfx();
+
+            _largePreview = new AdvancedEffectPreviewControl
+            {
+                Dock = DockStyle.Fill,
+                Visible = false,
+            };
+            panelPreview.Controls.Add(_largePreview);
+            _toolTip = new ToolTip();
 
             _allEffects = AdvancedEffectCatalog.CreateAll();
             AdvancedEffectEngine.ConfigureEffects(_allEffects, _subtitle);
@@ -228,16 +223,77 @@ namespace Nikse.SubtitleEdit.Forms.Assa
 
         private void InitializeVideoPreview()
         {
-            var hasVideo = !string.IsNullOrEmpty(_videoFileName) && File.Exists(_videoFileName);
-            labelPreviewNoVideo.Visible = !hasVideo;
-            _videoPlayerContainer.Visible = hasVideo;
-            if (hasVideo)
+            _videoFileExists = !string.IsNullOrEmpty(_videoFileName) && File.Exists(_videoFileName);
+            _videoPlayerContainer.Visible = _videoFileExists;
+            _largePreview.Visible = false;
+            if (_videoFileExists)
             {
+                labelPreviewNoVideo.Visible = false;
                 _videoPlayerContainer.BringToFront();
             }
             else
             {
+                labelNoMatches.Visible = false;
+                ShowNoVideoMessage(false);
+            }
+        }
+
+        private void ShowNoVideoMessage(bool showSamplePreview)
+        {
+            var l = LanguageSettings.Current.AssaAdvancedEffect;
+            labelPreviewNoVideo.Text = l.PreviewNoVideo;
+            labelPreviewNoVideo.BackColor = Color.FromArgb(32, 32, 32);
+            labelPreviewNoVideo.ForeColor = Color.White;
+            if (showSamplePreview)
+            {
+                labelPreviewNoVideo.Dock = DockStyle.Top;
+                labelPreviewNoVideo.Height = 24;
+                labelPreviewNoVideo.TextAlign = ContentAlignment.MiddleLeft;
+                labelPreviewNoVideo.Padding = new Padding(8, 0, 0, 0);
+                _largePreview.Visible = true;
+                _largePreview.BringToFront();
+                panelPreview.Controls.SetChildIndex(_largePreview, 0);
+                labelPreviewNoVideo.Visible = true;
                 labelPreviewNoVideo.BringToFront();
+                panelPreview.Controls.SetChildIndex(labelPreviewNoVideo, panelPreview.Controls.Count - 1);
+            }
+            else
+            {
+                labelPreviewNoVideo.Dock = DockStyle.Fill;
+                labelPreviewNoVideo.TextAlign = ContentAlignment.MiddleCenter;
+                labelPreviewNoVideo.Padding = Padding.Empty;
+                _largePreview.Visible = false;
+                labelPreviewNoVideo.Visible = true;
+                labelPreviewNoVideo.BringToFront();
+                panelPreview.Controls.SetChildIndex(labelPreviewNoVideo, panelPreview.Controls.Count - 1);
+            }
+        }
+
+        private void UpdateLargePreview()
+        {
+            if (_closing)
+            {
+                return;
+            }
+
+            if (_videoLoaded || _videoFileExists)
+            {
+                _largePreview.IsPlaying = false;
+                _largePreview.Visible = false;
+                labelPreviewNoVideo.Visible = false;
+                return;
+            }
+
+            if (_currentEffect != null)
+            {
+                _largePreview.Effect = _currentEffect;
+                _largePreview.IsPlaying = true;
+                ShowNoVideoMessage(true);
+            }
+            else
+            {
+                _largePreview.IsPlaying = false;
+                ShowNoVideoMessage(false);
             }
         }
 
@@ -270,37 +326,34 @@ namespace Nikse.SubtitleEdit.Forms.Assa
                 .ThenBy(e => AdvancedEffectLocalization.GetName(e), StringComparer.CurrentCultureIgnoreCase)
                 .ToList();
 
-            var selectedIndex = 0;
-            if (_currentEffect != null)
+            _effectTiles.Clear();
+            panelEffects.SuspendLayout();
+            while (panelEffects.Controls.Count > 0)
             {
-                var existingIndex = matches.IndexOf(_currentEffect);
-                if (existingIndex >= 0)
-                {
-                    selectedIndex = existingIndex;
-                }
+                var oldControl = panelEffects.Controls[0];
+                panelEffects.Controls.RemoveAt(0);
+                _toolTip.SetToolTip(oldControl, null);
+                oldControl.Dispose();
             }
 
-            _isFiltering = true;
-            try
+            foreach (var effect in matches)
             {
-                listBoxEffects.BeginUpdate();
-                listBoxEffects.Items.Clear();
-                foreach (var effect in matches)
+                var tile = new AdvancedEffectTile(effect, AdvancedEffectLocalization.GetName(effect));
+                tile.Activated += (sender, args) =>
                 {
-                    listBoxEffects.Items.Add(new EffectItem(effect, AdvancedEffectLocalization.GetName(effect), AdvancedEffectLocalization.GetDescription(effect)));
-                }
-
-                if (listBoxEffects.Items.Count > 0)
-                {
-                    listBoxEffects.SelectedIndex = selectedIndex;
-                }
-
-                listBoxEffects.EndUpdate();
+                    var clicked = sender as AdvancedEffectTile;
+                    if (clicked != null)
+                    {
+                        SelectEffect(clicked.Effect);
+                    }
+                };
+                _toolTip.SetToolTip(tile, AdvancedEffectLocalization.GetDescription(effect) ?? string.Empty);
+                panelEffects.Controls.Add(tile);
+                _effectTiles.Add(tile);
             }
-            finally
-            {
-                _isFiltering = false;
-            }
+
+            panelEffects.ResumeLayout();
+            panelEffects.AutoScrollPosition = new Point(0, 0);
 
             if (matches.Count == 0)
             {
@@ -309,12 +362,30 @@ namespace Nikse.SubtitleEdit.Forms.Assa
                 return;
             }
 
-            var item = listBoxEffects.SelectedItem as EffectItem;
-            if (item != null)
+            labelNoMatches.Visible = false;
+            if (_currentEffect == null || !matches.Contains(_currentEffect))
             {
-                _currentEffect = item.Effect;
-                ShowEffectSettings();
+                _currentEffect = matches[0];
             }
+
+            SelectEffect(_currentEffect);
+        }
+
+        private void SelectEffect(IAdvancedEffectDisplay effect)
+        {
+            if (effect == null)
+            {
+                return;
+            }
+
+            _currentEffect = effect;
+            foreach (var tile in _effectTiles)
+            {
+                tile.IsSelected = ReferenceEquals(tile.Effect, effect);
+            }
+
+            labelNoMatches.Visible = false;
+            ShowEffectSettings();
         }
 
         private void ShowNoMatches()
@@ -325,6 +396,16 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             panelSettings.Controls.Clear();
             buttonOK.Enabled = false;
             _previewSubtitle = null;
+            labelNoMatches.Text = l.NoMatches;
+            labelNoMatches.Visible = true;
+            labelNoMatches.BringToFront();
+            _largePreview.IsPlaying = false;
+            _largePreview.Visible = false;
+            if (!_videoLoaded && !_videoFileExists)
+            {
+                ShowNoVideoMessage(false);
+            }
+
             UpdateVideoPreview();
         }
 
@@ -621,6 +702,15 @@ namespace Nikse.SubtitleEdit.Forms.Assa
                 return;
             }
 
+            if (!_videoLoaded)
+            {
+                _previewSubtitle = null;
+                _largePreview.Effect = _currentEffect;
+                _largePreview.RefreshPreview();
+                UpdateLargePreview();
+                return;
+            }
+
             if (_currentEffect == null)
             {
                 _previewSubtitle = null;
@@ -691,8 +781,9 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             if (!UiUtil.InitializeVideoPlayerAndContainer(_videoFileName, _videoInfo, _videoPlayerContainer, VideoStartLoaded, VideoStartEnded))
             {
                 _videoPlayerContainer.Visible = false;
-                labelPreviewNoVideo.Visible = true;
-                labelPreviewNoVideo.BringToFront();
+                _videoFileExists = false;
+                _videoLoaded = false;
+                UpdateLargePreview();
             }
         }
 
@@ -704,9 +795,12 @@ namespace Nikse.SubtitleEdit.Forms.Assa
         private void VideoStartLoaded(object sender, EventArgs e)
         {
             _videoLoaded = true;
+            _largePreview.IsPlaying = false;
+            _largePreview.Visible = false;
             _videoPlayerContainer.Pause();
             _videoPlayerContainer.Visible = true;
             _videoPlayerContainer.BringToFront();
+            panelPreview.Controls.SetChildIndex(_videoPlayerContainer, 0);
             labelPreviewNoVideo.Visible = false;
             SeekToSelectedLine();
             RefreshPreview();
@@ -720,23 +814,6 @@ namespace Nikse.SubtitleEdit.Forms.Assa
         private void comboBoxCategory_SelectedIndexChanged(object sender, EventArgs e)
         {
             ApplyFilter();
-        }
-
-        private void listBoxEffects_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            if (_isInitializing || _isFiltering)
-            {
-                return;
-            }
-
-            var item = listBoxEffects.SelectedItem as EffectItem;
-            if (item == null)
-            {
-                return;
-            }
-
-            _currentEffect = item.Effect;
-            ShowEffectSettings();
         }
 
         private void comboBoxLines_SelectedIndexChanged(object sender, EventArgs e)
@@ -849,6 +926,9 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             {
                 // ignore video player teardown errors while closing
             }
+
+            _largePreview.IsPlaying = false;
+            _toolTip.Dispose();
         }
     }
 }

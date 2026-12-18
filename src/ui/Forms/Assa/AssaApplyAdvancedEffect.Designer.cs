@@ -1,4 +1,4 @@
-﻿namespace Nikse.SubtitleEdit.Forms.Assa
+namespace Nikse.SubtitleEdit.Forms.Assa
 {
     sealed partial class AssaApplyAdvancedEffect
     {
@@ -31,7 +31,8 @@
             this.labelSearch = new System.Windows.Forms.Label();
             this.textBoxSearch = new System.Windows.Forms.TextBox();
             this.comboBoxCategory = new System.Windows.Forms.ComboBox();
-            this.listBoxEffects = new System.Windows.Forms.ListBox();
+            this.panelEffects = new System.Windows.Forms.FlowLayoutPanel();
+            this.labelNoMatches = new System.Windows.Forms.Label();
             this.panelPreview = new System.Windows.Forms.Panel();
             this.labelPreviewNoVideo = new System.Windows.Forms.Label();
             this.comboBoxLines = new System.Windows.Forms.ComboBox();
@@ -78,17 +79,27 @@
             this.comboBoxCategory.Size = new System.Drawing.Size(300, 21);
             this.comboBoxCategory.TabIndex = 2;
             this.comboBoxCategory.SelectedIndexChanged += new System.EventHandler(this.comboBoxCategory_SelectedIndexChanged);
-            // 
-            // listBoxEffects
-            // 
-            this.listBoxEffects.FormattingEnabled = true;
-            this.listBoxEffects.IntegralHeight = false;
-            this.listBoxEffects.ItemHeight = 18;
-            this.listBoxEffects.Location = new System.Drawing.Point(12, 88);
-            this.listBoxEffects.Name = "listBoxEffects";
-            this.listBoxEffects.Size = new System.Drawing.Size(300, 580);
-            this.listBoxEffects.TabIndex = 3;
-            this.listBoxEffects.SelectedIndexChanged += new System.EventHandler(this.listBoxEffects_SelectedIndexChanged);
+            //
+            // panelEffects
+            //
+            this.panelEffects.AutoScroll = true;
+            this.panelEffects.BackColor = System.Drawing.SystemColors.Control;
+            this.panelEffects.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.panelEffects.Location = new System.Drawing.Point(12, 88);
+            this.panelEffects.Name = "panelEffects";
+            this.panelEffects.Size = new System.Drawing.Size(300, 580);
+            this.panelEffects.TabIndex = 3;
+            //
+            // labelNoMatches
+            //
+            this.labelNoMatches.BackColor = System.Drawing.SystemColors.Control;
+            this.labelNoMatches.Location = new System.Drawing.Point(12, 360);
+            this.labelNoMatches.Name = "labelNoMatches";
+            this.labelNoMatches.Size = new System.Drawing.Size(300, 40);
+            this.labelNoMatches.TabIndex = 11;
+            this.labelNoMatches.Text = "No effects match the search";
+            this.labelNoMatches.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.labelNoMatches.Visible = false;
             // 
             // panelPreview
             // 
@@ -262,7 +273,8 @@
             this.Controls.Add(this.buttonPlayCurrent);
             this.Controls.Add(this.comboBoxLines);
             this.Controls.Add(this.panelPreview);
-            this.Controls.Add(this.listBoxEffects);
+            this.Controls.Add(this.panelEffects);
+            this.Controls.Add(this.labelNoMatches);
             this.Controls.Add(this.comboBoxCategory);
             this.Controls.Add(this.textBoxSearch);
             this.Controls.Add(this.labelSearch);
@@ -291,7 +303,8 @@
         private System.Windows.Forms.Label labelSearch;
         private System.Windows.Forms.TextBox textBoxSearch;
         private System.Windows.Forms.ComboBox comboBoxCategory;
-        private System.Windows.Forms.ListBox listBoxEffects;
+        private System.Windows.Forms.FlowLayoutPanel panelEffects;
+        private System.Windows.Forms.Label labelNoMatches;
         private System.Windows.Forms.Panel panelPreview;
         private System.Windows.Forms.Label labelPreviewNoVideo;
         private System.Windows.Forms.ComboBox comboBoxLines;

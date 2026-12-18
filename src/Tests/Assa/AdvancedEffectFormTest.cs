@@ -1,3 +1,4 @@
+using Nikse.SubtitleEdit.Controls;
 using Nikse.SubtitleEdit.Core.Assa.Effects;
 using Nikse.SubtitleEdit.Core.Common;
 using Nikse.SubtitleEdit.Core.SubtitleFormats;
@@ -41,7 +42,7 @@ namespace Tests.Assa
 
                     using (var form = new AssaApplyAdvancedEffect(subtitle, new[] { 1 }, null, null, null))
                     {
-                        var list = (ListBox)form.Controls.Find("listBoxEffects", true)[0];
+                        var panel = (FlowLayoutPanel)form.Controls.Find("panelEffects", true)[0];
                         var search = (TextBox)form.Controls.Find("textBoxSearch", true)[0];
                         var category = (ComboBox)form.Controls.Find("comboBoxCategory", true)[0];
                         var nameLabel = (Label)form.Controls.Find("labelEffectName", true)[0];
@@ -49,12 +50,14 @@ namespace Tests.Assa
                         var selectedRadio = (RadioButton)form.Controls.Find("radioButtonSelectedLines", true)[0];
                         var allRadio = (RadioButton)form.Controls.Find("radioButtonAllLines", true)[0];
 
-                        Assert.AreEqual(40, list.Items.Count);
+                        Assert.AreEqual(40, panel.Controls.Count);
                         Assert.IsTrue(category.Items.Count >= 6);
+                        Assert.IsTrue(panel.Controls.Cast<Control>().All(c => c is AdvancedEffectTile));
 
                         search.Text = "Snow";
-                        Assert.IsTrue(list.Items.Count >= 1);
-                        list.SelectedIndex = 0;
+                        Assert.IsTrue(panel.Controls.Count >= 1);
+                        var snowTile = panel.Controls.Cast<AdvancedEffectTile>().First(t => t.Effect is AdvancedEffectSnow);
+                        snowTile.Activate();
                         StringAssert.Contains(nameLabel.Text.ToLowerInvariant(), "snow");
                         Assert.IsTrue(Descendants(settingsPanel).Any(c => c is NumericUpDown));
                         var numeric = Descendants(settingsPanel).OfType<NumericUpDown>().First();
@@ -66,26 +69,18 @@ namespace Tests.Assa
 
                         // Switching away and back must keep the per-effect settings instance.
                         search.Text = "Typewriter";
-                        Assert.IsTrue(list.Items.Count >= 1);
+                        Assert.IsTrue(panel.Controls.Count >= 1);
                         search.Text = "Snow";
-                        list.SelectedIndex = 0;
+                        snowTile = panel.Controls.Cast<AdvancedEffectTile>().First(t => t.Effect is AdvancedEffectSnow);
+                        snowTile.Activate();
                         var snowNumeric = Descendants(settingsPanel).OfType<NumericUpDown>().First();
                         Assert.AreEqual(321m, snowNumeric.Value);
                         Assert.AreEqual(321, ((AdvancedEffectSnow)currentField.GetValue(form)).FlakeCount);
 
                         search.Text = "Typewriter";
-                        var typewriterIndex = -1;
-                        for (var i = 0; i < list.Items.Count; i++)
-                        {
-                            if (list.Items[i].ToString() == "Typewriter")
-                            {
-                                typewriterIndex = i;
-                                break;
-                            }
-                        }
-
-                        Assert.IsTrue(typewriterIndex >= 0);
-                        list.SelectedIndex = typewriterIndex;
+                        var typewriterTile = panel.Controls.Cast<AdvancedEffectTile>().FirstOrDefault(t => t.Effect is AdvancedEffectTypewriter);
+                        Assert.IsNotNull(typewriterTile);
+                        typewriterTile.Activate();
                         selectedRadio.Checked = true;
                         Assert.IsFalse(allRadio.Checked);
 
@@ -100,8 +95,8 @@ namespace Tests.Assa
 
                     using (var audioForm = new AssaApplyAdvancedEffect(subtitle, new int[0], null, null, new WavePeakData(100, new List<WavePeak> { new WavePeak() })))
                     {
-                        var list = (ListBox)audioForm.Controls.Find("listBoxEffects", true)[0];
-                        Assert.AreEqual(41, list.Items.Count);
+                        var panel = (FlowLayoutPanel)audioForm.Controls.Find("panelEffects", true)[0];
+                        Assert.AreEqual(41, panel.Controls.Count);
                     }
                 }
                 catch (Exception exception)
