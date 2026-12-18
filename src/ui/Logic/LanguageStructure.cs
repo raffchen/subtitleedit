@@ -1,4 +1,4 @@
-namespace Nikse.SubtitleEdit.Logic
+﻿namespace Nikse.SubtitleEdit.Logic
 {
     // The language classes are built for easy xml-serialization (makes save/load code simple)
     public static class LanguageStructure
@@ -276,6 +276,128 @@ namespace Nikse.SubtitleEdit.Logic
             public string Top { get; set; }
             public string Bottom { get; set; }
             public string TakePosFromVideo { get; set; }
+        }
+
+        public class AssaAdvancedEffect
+        {
+            public string Title { get; set; }
+            public string ChooseEffect { get; set; }
+            public string SearchWatermark { get; set; }
+            public string NoMatches { get; set; }
+            public string Customize { get; set; }
+            public string NoSettings { get; set; }
+            public string PreviewNoVideo { get; set; }
+            public string CategoryAll { get; set; }
+            public string CategoryWords { get; set; }
+            public string CategoryInOut { get; set; }
+            public string CategoryTextFx { get; set; }
+            public string CategoryScenes { get; set; }
+            public string CategoryTitles { get; set; }
+            public string ApplyTo { get; set; }
+            public string AllLines { get; set; }
+            public string SelectedLinesX { get; set; }
+            public string SelectedLinesAndForward { get; set; }
+            public string PlayCurrent { get; set; }
+            public string Amount { get; set; }
+            public string Speed { get; set; }
+            public string SnowFlakeCount { get; set; }
+            public string StarfieldStarCount { get; set; }
+            public string KaraokeRightToLeft { get; set; }
+            public string FancyKaraokeAutoDetectActiveWord { get; set; }
+            public string FancyKaraokeGlow { get; set; }
+            public string FancyKaraokeActiveColor { get; set; }
+            public string FancyKaraokeInactiveColor { get; set; }
+            public string UpperCase { get; set; }
+            public string TextSizePercent { get; set; }
+            public string HighlightColor { get; set; }
+            public string BoxColor { get; set; }
+            public string TextColor { get; set; }
+            public string FillColor { get; set; }
+            public string Rise { get; set; }
+            public string LowerThirdAccentColor { get; set; }
+            public string WordSpacingPixels { get; set; }
+            public string AdvancedEffectAudioTextPulse { get; set; }
+            public string AdvancedEffectAudioTextPulseDescription { get; set; }
+            public string AdvancedEffectBlurInWords { get; set; }
+            public string AdvancedEffectBlurInWordsDescription { get; set; }
+            public string AdvancedEffectBoldCaptions { get; set; }
+            public string AdvancedEffectBoldCaptionsDescription { get; set; }
+            public string AdvancedEffectBounceIn { get; set; }
+            public string AdvancedEffectBounceInDescription { get; set; }
+            public string AdvancedEffectCinematicTitle { get; set; }
+            public string AdvancedEffectCinematicTitleDescription { get; set; }
+            public string AdvancedEffectConfetti { get; set; }
+            public string AdvancedEffectConfettiDescription { get; set; }
+            public string AdvancedEffectEndCreditsScroll { get; set; }
+            public string AdvancedEffectEndCreditsScrollDescription { get; set; }
+            public string AdvancedEffectFadeIn { get; set; }
+            public string AdvancedEffectFadeInDescription { get; set; }
+            public string AdvancedEffectFadeInOut { get; set; }
+            public string AdvancedEffectFadeInOutDescription { get; set; }
+            public string AdvancedEffectFadeOut { get; set; }
+            public string AdvancedEffectFadeOutDescription { get; set; }
+            public string AdvancedEffectFancyKaraoke { get; set; }
+            public string AdvancedEffectFancyKaraokeDescription { get; set; }
+            public string AdvancedEffectFireflies { get; set; }
+            public string AdvancedEffectFirefliesDescription { get; set; }
+            public string AdvancedEffectGlitch { get; set; }
+            public string AdvancedEffectGlitchDescription { get; set; }
+            public string AdvancedEffectHearts { get; set; }
+            public string AdvancedEffectHeartsDescription { get; set; }
+            public string AdvancedEffectHighlightBox { get; set; }
+            public string AdvancedEffectHighlightBoxDescription { get; set; }
+            public string AdvancedEffectKaraoke { get; set; }
+            public string AdvancedEffectKaraokeDescription { get; set; }
+            public string AdvancedEffectLowerThird { get; set; }
+            public string AdvancedEffectLowerThirdDescription { get; set; }
+            public string AdvancedEffectMatrix { get; set; }
+            public string AdvancedEffectMatrixDescription { get; set; }
+            public string AdvancedEffectNeonBurst { get; set; }
+            public string AdvancedEffectNeonBurstDescription { get; set; }
+            public string AdvancedEffectOldMovie { get; set; }
+            public string AdvancedEffectOldMovieDescription { get; set; }
+            public string AdvancedEffectRain { get; set; }
+            public string AdvancedEffectRainDescription { get; set; }
+            public string AdvancedEffectRainbowPulse { get; set; }
+            public string AdvancedEffectRainbowPulseDescription { get; set; }
+            public string AdvancedEffectRollingCaptions { get; set; }
+            public string AdvancedEffectRollingCaptionsDescription { get; set; }
+            public string AdvancedEffectScrambleReveal { get; set; }
+            public string AdvancedEffectScrambleRevealDescription { get; set; }
+            public string AdvancedEffectSingleWordPop { get; set; }
+            public string AdvancedEffectSingleWordPopDescription { get; set; }
+            public string AdvancedEffectSmoothFill { get; set; }
+            public string AdvancedEffectSmoothFillDescription { get; set; }
+            public string AdvancedEffectSlideInLeft { get; set; }
+            public string AdvancedEffectSlideInLeftDescription { get; set; }
+            public string AdvancedEffectSlideInRight { get; set; }
+            public string AdvancedEffectSlideInRightDescription { get; set; }
+            public string AdvancedEffectSlowZoomIn { get; set; }
+            public string AdvancedEffectSlowZoomInDescription { get; set; }
+            public string AdvancedEffectSlowZoomOut { get; set; }
+            public string AdvancedEffectSlowZoomOutDescription { get; set; }
+            public string AdvancedEffectSnow { get; set; }
+            public string AdvancedEffectSnowDescription { get; set; }
+            public string AdvancedEffectStarWarsScroll { get; set; }
+            public string AdvancedEffectStarWarsScrollDescription { get; set; }
+            public string AdvancedEffectStarfield { get; set; }
+            public string AdvancedEffectStarfieldDescription { get; set; }
+            public string AdvancedEffectTvClose { get; set; }
+            public string AdvancedEffectTvCloseDescription { get; set; }
+            public string AdvancedEffectTypewriter { get; set; }
+            public string AdvancedEffectTypewriterDescription { get; set; }
+            public string AdvancedEffectTypewriterWithHighlight { get; set; }
+            public string AdvancedEffectTypewriterWithHighlightDescription { get; set; }
+            public string AdvancedEffectWave { get; set; }
+            public string AdvancedEffectWaveDescription { get; set; }
+            public string AdvancedEffectWaveBlue { get; set; }
+            public string AdvancedEffectWaveBlueDescription { get; set; }
+            public string AdvancedEffectWordByWord { get; set; }
+            public string AdvancedEffectWordByWordDescription { get; set; }
+            public string AdvancedEffectWordFlip3D { get; set; }
+            public string AdvancedEffectWordFlip3DDescription { get; set; }
+            public string AdvancedEffectWordSpacing { get; set; }
+            public string AdvancedEffectWordSpacingDescription { get; set; }
         }
 
         public class AssaResolutionChanger

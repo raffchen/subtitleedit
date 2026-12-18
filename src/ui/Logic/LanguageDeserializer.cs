@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Text;
 using System.Xml;
 
@@ -9648,6 +9648,361 @@ namespace Nikse.SubtitleEdit.Logic
                     break;
                 case "WhisperAdvanced/VadModelNotFound":
                     language.WhisperAdvanced.VadModelNotFound = reader.Value;
+                    break;
+
+                case "AssaAdvancedEffect/Title":
+                    language.AssaAdvancedEffect.Title = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/ChooseEffect":
+                    language.AssaAdvancedEffect.ChooseEffect = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/SearchWatermark":
+                    language.AssaAdvancedEffect.SearchWatermark = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/NoMatches":
+                    language.AssaAdvancedEffect.NoMatches = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/Customize":
+                    language.AssaAdvancedEffect.Customize = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/NoSettings":
+                    language.AssaAdvancedEffect.NoSettings = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/PreviewNoVideo":
+                    language.AssaAdvancedEffect.PreviewNoVideo = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/CategoryAll":
+                    language.AssaAdvancedEffect.CategoryAll = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/CategoryWords":
+                    language.AssaAdvancedEffect.CategoryWords = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/CategoryInOut":
+                    language.AssaAdvancedEffect.CategoryInOut = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/CategoryTextFx":
+                    language.AssaAdvancedEffect.CategoryTextFx = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/CategoryScenes":
+                    language.AssaAdvancedEffect.CategoryScenes = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/CategoryTitles":
+                    language.AssaAdvancedEffect.CategoryTitles = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/ApplyTo":
+                    language.AssaAdvancedEffect.ApplyTo = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AllLines":
+                    language.AssaAdvancedEffect.AllLines = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/SelectedLinesX":
+                    language.AssaAdvancedEffect.SelectedLinesX = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/SelectedLinesAndForward":
+                    language.AssaAdvancedEffect.SelectedLinesAndForward = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/PlayCurrent":
+                    language.AssaAdvancedEffect.PlayCurrent = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/Amount":
+                    language.AssaAdvancedEffect.Amount = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/Speed":
+                    language.AssaAdvancedEffect.Speed = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/SnowFlakeCount":
+                    language.AssaAdvancedEffect.SnowFlakeCount = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/StarfieldStarCount":
+                    language.AssaAdvancedEffect.StarfieldStarCount = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/KaraokeRightToLeft":
+                    language.AssaAdvancedEffect.KaraokeRightToLeft = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/FancyKaraokeAutoDetectActiveWord":
+                    language.AssaAdvancedEffect.FancyKaraokeAutoDetectActiveWord = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/FancyKaraokeGlow":
+                    language.AssaAdvancedEffect.FancyKaraokeGlow = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/FancyKaraokeActiveColor":
+                    language.AssaAdvancedEffect.FancyKaraokeActiveColor = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/FancyKaraokeInactiveColor":
+                    language.AssaAdvancedEffect.FancyKaraokeInactiveColor = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/UpperCase":
+                    language.AssaAdvancedEffect.UpperCase = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/TextSizePercent":
+                    language.AssaAdvancedEffect.TextSizePercent = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/HighlightColor":
+                    language.AssaAdvancedEffect.HighlightColor = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/BoxColor":
+                    language.AssaAdvancedEffect.BoxColor = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/TextColor":
+                    language.AssaAdvancedEffect.TextColor = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/FillColor":
+                    language.AssaAdvancedEffect.FillColor = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/Rise":
+                    language.AssaAdvancedEffect.Rise = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/LowerThirdAccentColor":
+                    language.AssaAdvancedEffect.LowerThirdAccentColor = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/WordSpacingPixels":
+                    language.AssaAdvancedEffect.WordSpacingPixels = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectAudioTextPulse":
+                    language.AssaAdvancedEffect.AdvancedEffectAudioTextPulse = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectAudioTextPulseDescription":
+                    language.AssaAdvancedEffect.AdvancedEffectAudioTextPulseDescription = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectBlurInWords":
+                    language.AssaAdvancedEffect.AdvancedEffectBlurInWords = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectBlurInWordsDescription":
+                    language.AssaAdvancedEffect.AdvancedEffectBlurInWordsDescription = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectBoldCaptions":
+                    language.AssaAdvancedEffect.AdvancedEffectBoldCaptions = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectBoldCaptionsDescription":
+                    language.AssaAdvancedEffect.AdvancedEffectBoldCaptionsDescription = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectBounceIn":
+                    language.AssaAdvancedEffect.AdvancedEffectBounceIn = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectBounceInDescription":
+                    language.AssaAdvancedEffect.AdvancedEffectBounceInDescription = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectCinematicTitle":
+                    language.AssaAdvancedEffect.AdvancedEffectCinematicTitle = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectCinematicTitleDescription":
+                    language.AssaAdvancedEffect.AdvancedEffectCinematicTitleDescription = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectConfetti":
+                    language.AssaAdvancedEffect.AdvancedEffectConfetti = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectConfettiDescription":
+                    language.AssaAdvancedEffect.AdvancedEffectConfettiDescription = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectEndCreditsScroll":
+                    language.AssaAdvancedEffect.AdvancedEffectEndCreditsScroll = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectEndCreditsScrollDescription":
+                    language.AssaAdvancedEffect.AdvancedEffectEndCreditsScrollDescription = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectFadeIn":
+                    language.AssaAdvancedEffect.AdvancedEffectFadeIn = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectFadeInDescription":
+                    language.AssaAdvancedEffect.AdvancedEffectFadeInDescription = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectFadeInOut":
+                    language.AssaAdvancedEffect.AdvancedEffectFadeInOut = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectFadeInOutDescription":
+                    language.AssaAdvancedEffect.AdvancedEffectFadeInOutDescription = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectFadeOut":
+                    language.AssaAdvancedEffect.AdvancedEffectFadeOut = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectFadeOutDescription":
+                    language.AssaAdvancedEffect.AdvancedEffectFadeOutDescription = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectFancyKaraoke":
+                    language.AssaAdvancedEffect.AdvancedEffectFancyKaraoke = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectFancyKaraokeDescription":
+                    language.AssaAdvancedEffect.AdvancedEffectFancyKaraokeDescription = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectFireflies":
+                    language.AssaAdvancedEffect.AdvancedEffectFireflies = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectFirefliesDescription":
+                    language.AssaAdvancedEffect.AdvancedEffectFirefliesDescription = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectGlitch":
+                    language.AssaAdvancedEffect.AdvancedEffectGlitch = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectGlitchDescription":
+                    language.AssaAdvancedEffect.AdvancedEffectGlitchDescription = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectHearts":
+                    language.AssaAdvancedEffect.AdvancedEffectHearts = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectHeartsDescription":
+                    language.AssaAdvancedEffect.AdvancedEffectHeartsDescription = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectHighlightBox":
+                    language.AssaAdvancedEffect.AdvancedEffectHighlightBox = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectHighlightBoxDescription":
+                    language.AssaAdvancedEffect.AdvancedEffectHighlightBoxDescription = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectKaraoke":
+                    language.AssaAdvancedEffect.AdvancedEffectKaraoke = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectKaraokeDescription":
+                    language.AssaAdvancedEffect.AdvancedEffectKaraokeDescription = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectLowerThird":
+                    language.AssaAdvancedEffect.AdvancedEffectLowerThird = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectLowerThirdDescription":
+                    language.AssaAdvancedEffect.AdvancedEffectLowerThirdDescription = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectMatrix":
+                    language.AssaAdvancedEffect.AdvancedEffectMatrix = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectMatrixDescription":
+                    language.AssaAdvancedEffect.AdvancedEffectMatrixDescription = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectNeonBurst":
+                    language.AssaAdvancedEffect.AdvancedEffectNeonBurst = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectNeonBurstDescription":
+                    language.AssaAdvancedEffect.AdvancedEffectNeonBurstDescription = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectOldMovie":
+                    language.AssaAdvancedEffect.AdvancedEffectOldMovie = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectOldMovieDescription":
+                    language.AssaAdvancedEffect.AdvancedEffectOldMovieDescription = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectRain":
+                    language.AssaAdvancedEffect.AdvancedEffectRain = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectRainDescription":
+                    language.AssaAdvancedEffect.AdvancedEffectRainDescription = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectRainbowPulse":
+                    language.AssaAdvancedEffect.AdvancedEffectRainbowPulse = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectRainbowPulseDescription":
+                    language.AssaAdvancedEffect.AdvancedEffectRainbowPulseDescription = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectRollingCaptions":
+                    language.AssaAdvancedEffect.AdvancedEffectRollingCaptions = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectRollingCaptionsDescription":
+                    language.AssaAdvancedEffect.AdvancedEffectRollingCaptionsDescription = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectScrambleReveal":
+                    language.AssaAdvancedEffect.AdvancedEffectScrambleReveal = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectScrambleRevealDescription":
+                    language.AssaAdvancedEffect.AdvancedEffectScrambleRevealDescription = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectSingleWordPop":
+                    language.AssaAdvancedEffect.AdvancedEffectSingleWordPop = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectSingleWordPopDescription":
+                    language.AssaAdvancedEffect.AdvancedEffectSingleWordPopDescription = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectSmoothFill":
+                    language.AssaAdvancedEffect.AdvancedEffectSmoothFill = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectSmoothFillDescription":
+                    language.AssaAdvancedEffect.AdvancedEffectSmoothFillDescription = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectSlideInLeft":
+                    language.AssaAdvancedEffect.AdvancedEffectSlideInLeft = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectSlideInLeftDescription":
+                    language.AssaAdvancedEffect.AdvancedEffectSlideInLeftDescription = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectSlideInRight":
+                    language.AssaAdvancedEffect.AdvancedEffectSlideInRight = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectSlideInRightDescription":
+                    language.AssaAdvancedEffect.AdvancedEffectSlideInRightDescription = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectSlowZoomIn":
+                    language.AssaAdvancedEffect.AdvancedEffectSlowZoomIn = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectSlowZoomInDescription":
+                    language.AssaAdvancedEffect.AdvancedEffectSlowZoomInDescription = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectSlowZoomOut":
+                    language.AssaAdvancedEffect.AdvancedEffectSlowZoomOut = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectSlowZoomOutDescription":
+                    language.AssaAdvancedEffect.AdvancedEffectSlowZoomOutDescription = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectSnow":
+                    language.AssaAdvancedEffect.AdvancedEffectSnow = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectSnowDescription":
+                    language.AssaAdvancedEffect.AdvancedEffectSnowDescription = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectStarWarsScroll":
+                    language.AssaAdvancedEffect.AdvancedEffectStarWarsScroll = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectStarWarsScrollDescription":
+                    language.AssaAdvancedEffect.AdvancedEffectStarWarsScrollDescription = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectStarfield":
+                    language.AssaAdvancedEffect.AdvancedEffectStarfield = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectStarfieldDescription":
+                    language.AssaAdvancedEffect.AdvancedEffectStarfieldDescription = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectTvClose":
+                    language.AssaAdvancedEffect.AdvancedEffectTvClose = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectTvCloseDescription":
+                    language.AssaAdvancedEffect.AdvancedEffectTvCloseDescription = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectTypewriter":
+                    language.AssaAdvancedEffect.AdvancedEffectTypewriter = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectTypewriterDescription":
+                    language.AssaAdvancedEffect.AdvancedEffectTypewriterDescription = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectTypewriterWithHighlight":
+                    language.AssaAdvancedEffect.AdvancedEffectTypewriterWithHighlight = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectTypewriterWithHighlightDescription":
+                    language.AssaAdvancedEffect.AdvancedEffectTypewriterWithHighlightDescription = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectWave":
+                    language.AssaAdvancedEffect.AdvancedEffectWave = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectWaveDescription":
+                    language.AssaAdvancedEffect.AdvancedEffectWaveDescription = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectWaveBlue":
+                    language.AssaAdvancedEffect.AdvancedEffectWaveBlue = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectWaveBlueDescription":
+                    language.AssaAdvancedEffect.AdvancedEffectWaveBlueDescription = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectWordByWord":
+                    language.AssaAdvancedEffect.AdvancedEffectWordByWord = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectWordByWordDescription":
+                    language.AssaAdvancedEffect.AdvancedEffectWordByWordDescription = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectWordFlip3D":
+                    language.AssaAdvancedEffect.AdvancedEffectWordFlip3D = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectWordFlip3DDescription":
+                    language.AssaAdvancedEffect.AdvancedEffectWordFlip3DDescription = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectWordSpacing":
+                    language.AssaAdvancedEffect.AdvancedEffectWordSpacing = reader.Value;
+                    break;
+                case "AssaAdvancedEffect/AdvancedEffectWordSpacingDescription":
+                    language.AssaAdvancedEffect.AdvancedEffectWordSpacingDescription = reader.Value;
                     break;
 
             }

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Language Name="English">
   <General>
     <Title>Subtitle Edit</Title>
@@ -267,6 +267,126 @@ Note: Do check free disk space.</WaveFileMalformed>
     <Bottom>Bottom</Bottom>
     <TakePosFromVideo>Take video position</TakePosFromVideo>
   </AssaProgressBarGenerator>
+  <AssaAdvancedEffect>
+    <Title>Apply advanced effect</Title>
+    <ChooseEffect>Choose effect</ChooseEffect>
+    <SearchWatermark>Search effects...</SearchWatermark>
+    <NoMatches>No effects match the search</NoMatches>
+    <Customize>Customize</Customize>
+    <NoSettings>This effect has no settings - it works as is.</NoSettings>
+    <PreviewNoVideo>Sample preview - open a video to see the real rendering</PreviewNoVideo>
+    <CategoryAll>All</CategoryAll>
+    <CategoryWords>Words &amp; karaoke</CategoryWords>
+    <CategoryInOut>In &amp; out</CategoryInOut>
+    <CategoryTextFx>Text effects</CategoryTextFx>
+    <CategoryScenes>Scenes</CategoryScenes>
+    <CategoryTitles>Titles &amp; credits</CategoryTitles>
+    <ApplyTo>Apply to</ApplyTo>
+    <AllLines>All lines</AllLines>
+    <SelectedLinesX>Selected lines: {0}</SelectedLinesX>
+    <SelectedLinesAndForward>Selected lines and forward</SelectedLinesAndForward>
+    <PlayCurrent>Play current</PlayCurrent>
+    <Amount>Amount</Amount>
+    <Speed>Speed</Speed>
+    <SnowFlakeCount>Flake count</SnowFlakeCount>
+    <StarfieldStarCount>Star count</StarfieldStarCount>
+    <KaraokeRightToLeft>Right-to-left</KaraokeRightToLeft>
+    <FancyKaraokeAutoDetectActiveWord>Auto-detect active word</FancyKaraokeAutoDetectActiveWord>
+    <FancyKaraokeGlow>Active word glow</FancyKaraokeGlow>
+    <FancyKaraokeActiveColor>Active color</FancyKaraokeActiveColor>
+    <FancyKaraokeInactiveColor>Inactive color</FancyKaraokeInactiveColor>
+    <UpperCase>Uppercase</UpperCase>
+    <TextSizePercent>Text size (%)</TextSizePercent>
+    <HighlightColor>Highlight color</HighlightColor>
+    <BoxColor>Box color</BoxColor>
+    <TextColor>Text color</TextColor>
+    <FillColor>Fill color</FillColor>
+    <Rise>Rise from baseline</Rise>
+    <LowerThirdAccentColor>Accent color</LowerThirdAccentColor>
+    <WordSpacingPixels>Spacing (pixels)</WordSpacingPixels>
+    <AdvancedEffectAudioTextPulse>Audio text pulse</AdvancedEffectAudioTextPulse>
+    <AdvancedEffectAudioTextPulseDescription>Subtitle text glows and pulses with the audio volume — quiet sections show normal text, loud peaks add a coloured halo and slight scale-up</AdvancedEffectAudioTextPulseDescription>
+    <AdvancedEffectBlurInWords>Blur-in words</AdvancedEffectBlurInWords>
+    <AdvancedEffectBlurInWordsDescription>Words appear one by one as they are spoken - each sharpens from a blur and rises into place</AdvancedEffectBlurInWordsDescription>
+    <AdvancedEffectBoldCaptions>Bold captions</AdvancedEffectBoldCaptions>
+    <AdvancedEffectBoldCaptionsDescription>Bold captions with a thick outline - the spoken word lights up in color and grows</AdvancedEffectBoldCaptionsDescription>
+    <AdvancedEffectBounceIn>Bounce in</AdvancedEffectBounceIn>
+    <AdvancedEffectBounceInDescription>Each character springs in with elastic pop animation, staggered left to right</AdvancedEffectBounceInDescription>
+    <AdvancedEffectCinematicTitle>Cinematic title</AdvancedEffectCinematicTitle>
+    <AdvancedEffectCinematicTitleDescription>Letters track from wide to normal spacing while resolving from a soft blur â€” classic film title reveal</AdvancedEffectCinematicTitleDescription>
+    <AdvancedEffectConfetti>Confetti burst</AdvancedEffectConfetti>
+    <AdvancedEffectConfettiDescription>Explosive burst of colorful spinning paper confetti from corner poppers and a center starburst at each subtitle</AdvancedEffectConfettiDescription>
+    <AdvancedEffectEndCreditsScroll>Credits scroll</AdvancedEffectEndCreditsScroll>
+    <AdvancedEffectEndCreditsScrollDescription>Scrolls all subtitle lines from bottom to top as a continuous credits roll</AdvancedEffectEndCreditsScrollDescription>
+    <AdvancedEffectFadeIn>Transition - fade-in</AdvancedEffectFadeIn>
+    <AdvancedEffectFadeInDescription>A per-line fade-in effect where the screen starts black and reveals the video.</AdvancedEffectFadeInDescription>
+    <AdvancedEffectFadeInOut>Fade in/out</AdvancedEffectFadeInOut>
+    <AdvancedEffectFadeInOutDescription>Text fades in at the start and fades out at the end of each subtitle</AdvancedEffectFadeInOutDescription>
+    <AdvancedEffectFadeOut>Transition - fade-out</AdvancedEffectFadeOut>
+    <AdvancedEffectFadeOutDescription>A per-line fade-out effect where the screen ends black.</AdvancedEffectFadeOutDescription>
+    <AdvancedEffectFancyKaraoke>Karaoke - active word pop</AdvancedEffectFancyKaraoke>
+    <AdvancedEffectFancyKaraokeDescription>Enhances subtitles with a pre-marked active word (via \u1 underline or highlight color) â€” dims inactive words and applies a pop-glow animation to the active word</AdvancedEffectFancyKaraokeDescription>
+    <AdvancedEffectFireflies>Fireflies (background)</AdvancedEffectFireflies>
+    <AdvancedEffectFirefliesDescription>Warm glowing yellow-amber dots drifting organically across the screen with pulsing glow</AdvancedEffectFirefliesDescription>
+    <AdvancedEffectGlitch>Glitch</AdvancedEffectGlitch>
+    <AdvancedEffectGlitchDescription>Digital glitch with chromatic aberration, white flashes and distortion overlays</AdvancedEffectGlitchDescription>
+    <AdvancedEffectHearts>Hearts (rain)</AdvancedEffectHearts>
+    <AdvancedEffectHeartsDescription>Bezier-drawn hearts in three shapes rain gently from the top of the screen, tumbling and fading throughout each subtitle</AdvancedEffectHeartsDescription>
+    <AdvancedEffectHighlightBox>Highlight box</AdvancedEffectHighlightBox>
+    <AdvancedEffectHighlightBoxDescription>A colored box jumps from word to word as the line is spoken - CapCut-style captions</AdvancedEffectHighlightBoxDescription>
+    <AdvancedEffectKaraoke>Karaoke</AdvancedEffectKaraoke>
+    <AdvancedEffectKaraokeDescription>Highlights each character in sequence, revealing the text left to right like karaoke lyrics</AdvancedEffectKaraokeDescription>
+    <AdvancedEffectLowerThird>Lower third</AdvancedEffectLowerThird>
+    <AdvancedEffectLowerThirdDescription>Name and role banner bottom-left with an accent bar sliding in â€” interview/documentary style (first line = name, following lines = role)</AdvancedEffectLowerThirdDescription>
+    <AdvancedEffectMatrix>Matrix</AdvancedEffectMatrix>
+    <AdvancedEffectMatrixDescription>Falling green character columns with subtitle text building letter by letter from the rain</AdvancedEffectMatrixDescription>
+    <AdvancedEffectNeonBurst>Neon burst</AdvancedEffectNeonBurst>
+    <AdvancedEffectNeonBurstDescription>High-energy 'Shorts' style captions with neon bloom glow and scale-in 'pop' animation</AdvancedEffectNeonBurstDescription>
+    <AdvancedEffectOldMovie>Old movie effect (background)</AdvancedEffectOldMovie>
+    <AdvancedEffectOldMovieDescription>Simulates a vintage 35mm film projector with noise, vignette, and scratches</AdvancedEffectOldMovieDescription>
+    <AdvancedEffectRain>Infinite rain (background)</AdvancedEffectRain>
+    <AdvancedEffectRainDescription>Continuous rain with depth-of-field layers</AdvancedEffectRainDescription>
+    <AdvancedEffectRainbowPulse>Rainbow pulse</AdvancedEffectRainbowPulse>
+    <AdvancedEffectRainbowPulseDescription>Each character cycles through rainbow colors independently</AdvancedEffectRainbowPulseDescription>
+    <AdvancedEffectRollingCaptions>Rolling captions</AdvancedEffectRollingCaptions>
+    <AdvancedEffectRollingCaptionsDescription>Each line slides up into place and pushes the previous line up, like a live chat or teleprompter</AdvancedEffectRollingCaptionsDescription>
+    <AdvancedEffectScrambleReveal>Scramble reveal</AdvancedEffectScrambleReveal>
+    <AdvancedEffectScrambleRevealDescription>Scrambled characters decode into the real text from left to right</AdvancedEffectScrambleRevealDescription>
+    <AdvancedEffectSingleWordPop>Single word pop</AdvancedEffectSingleWordPop>
+    <AdvancedEffectSingleWordPopDescription>Shows one big word at a time, popping in as it is spoken - short-video caption style</AdvancedEffectSingleWordPopDescription>
+    <AdvancedEffectSmoothFill>Smooth fill</AdvancedEffectSmoothFill>
+    <AdvancedEffectSmoothFillDescription>A highlight color sweeps smoothly through each word as it is spoken</AdvancedEffectSmoothFillDescription>
+    <AdvancedEffectSlideInLeft>Slide in from left</AdvancedEffectSlideInLeft>
+    <AdvancedEffectSlideInLeftDescription>Text slides in from off-screen left, holds, then exits back to the left</AdvancedEffectSlideInLeftDescription>
+    <AdvancedEffectSlideInRight>Slide in from right</AdvancedEffectSlideInRight>
+    <AdvancedEffectSlideInRightDescription>Text slides in from off-screen right, holds, then exits back to the right</AdvancedEffectSlideInRightDescription>
+    <AdvancedEffectSlowZoomIn>Slow zoom-in</AdvancedEffectSlowZoomIn>
+    <AdvancedEffectSlowZoomInDescription>Text starts at normal size and gently grows slightly over the subtitle duration</AdvancedEffectSlowZoomInDescription>
+    <AdvancedEffectSlowZoomOut>Slow zoom-out</AdvancedEffectSlowZoomOut>
+    <AdvancedEffectSlowZoomOutDescription>Text starts slightly larger and gently shrinks to normal size over the subtitle duration</AdvancedEffectSlowZoomOutDescription>
+    <AdvancedEffectSnow>Infinite snow (background)</AdvancedEffectSnow>
+    <AdvancedEffectSnowDescription>Continuous snowfall with depth-of-field layers</AdvancedEffectSnowDescription>
+    <AdvancedEffectStarWarsScroll>Star Wars scroll</AdvancedEffectStarWarsScroll>
+    <AdvancedEffectStarWarsScrollDescription>Scrolls text from bottom to top with a perspective tilt, like the Star Wars opening crawl</AdvancedEffectStarWarsScrollDescription>
+    <AdvancedEffectStarfield>Infinite starfield (background)</AdvancedEffectStarfield>
+    <AdvancedEffectStarfieldDescription>Continuous warp-speed starfield effect</AdvancedEffectStarfieldDescription>
+    <AdvancedEffectTvClose>Transition - TV close</AdvancedEffectTvClose>
+    <AdvancedEffectTvCloseDescription>Black bars grow inward from top and bottom while the middle fades to white (black top / white middle / black bottom). Second half is solid black.</AdvancedEffectTvCloseDescription>
+    <AdvancedEffectTypewriter>Typewriter</AdvancedEffectTypewriter>
+    <AdvancedEffectTypewriterDescription>Reveals text one character at a time over the subtitle duration</AdvancedEffectTypewriterDescription>
+    <AdvancedEffectTypewriterWithHighlight>Typewriter with highlight</AdvancedEffectTypewriterWithHighlight>
+    <AdvancedEffectTypewriterWithHighlightDescription>Reveals text one character at a time with a glowing highlight on the current character</AdvancedEffectTypewriterWithHighlightDescription>
+    <AdvancedEffectWave>Wave</AdvancedEffectWave>
+    <AdvancedEffectWaveDescription>Each character pulses up and down with a rolling sine wave effect</AdvancedEffectWaveDescription>
+    <AdvancedEffectWaveBlue>Wave (blue)</AdvancedEffectWaveBlue>
+    <AdvancedEffectWaveBlueDescription>Each character pulses in a wave with blue and cyan color animation</AdvancedEffectWaveBlueDescription>
+    <AdvancedEffectWordByWord>Word by word</AdvancedEffectWordByWord>
+    <AdvancedEffectWordByWordDescription>Reveals text one word at a time over the subtitle duration</AdvancedEffectWordByWordDescription>
+    <AdvancedEffectWordFlip3D>Word flip 3D</AdvancedEffectWordFlip3D>
+    <AdvancedEffectWordFlip3DDescription>Each word folds in with a 3D flip and elastic pop as it is spoken â€” modern 'Shorts' caption style</AdvancedEffectWordFlip3DDescription>
+    <AdvancedEffectWordSpacing>Word spacing</AdvancedEffectWordSpacing>
+    <AdvancedEffectWordSpacingDescription>Increases spacing between words using the \fsp tag for better readability</AdvancedEffectWordSpacingDescription>
+  </AssaAdvancedEffect>
   <AssaResolutionChanger>
     <Title>Change ASSA script resolution</Title>
     <SourceVideoRes>Source video resolution</SourceVideoRes>
