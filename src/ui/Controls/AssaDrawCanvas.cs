@@ -29,6 +29,7 @@ namespace Nikse.SubtitleEdit.Controls
         private float _panX;
         private float _panY;
         private bool _autoFit = true;
+        private bool _needsFit = true;
 
         private Point _lastMouseScreen;
         private PointF _mouseCanvas;
@@ -144,6 +145,7 @@ namespace Nikse.SubtitleEdit.Controls
             _panX = (ClientSize.Width - CanvasWidth * _zoom) / 2f;
             _panY = (ClientSize.Height - CanvasHeight * _zoom) / 2f;
             _autoFit = true;
+            _needsFit = false;
             Invalidate();
         }
 
@@ -1605,7 +1607,7 @@ namespace Nikse.SubtitleEdit.Controls
             g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
             g.Clear(BackColor);
 
-            if (_zoom <= 0.001f || (_autoFit && ClientSize.Width > 0 && ClientSize.Height > 0))
+            if (_zoom <= 0.001f || _needsFit)
             {
                 FitToView();
             }

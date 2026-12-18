@@ -2,6 +2,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Nikse.SubtitleEdit.Controls;
 using Nikse.SubtitleEdit.Core.Assa;
 using System;
+using System.Diagnostics;
 using System.Drawing;
 using System.Linq;
 using System.Reflection;
@@ -305,6 +306,32 @@ namespace Tests.Assa
                     MouseMove(canvas, new PointF(100, 400));
                     MouseUp(canvas, new PointF(100, 400));
                     Assert.AreEqual(5, canvas.Shapes[3].Layer);
+                }
+            });
+        }
+
+        [TestMethod]
+        public void Canvas_PaintDoesNotInvalidateInEndlessLoop()
+        {
+            RunSta(() =>
+            {
+                using (var host = new Form { StartPosition = FormStartPosition.Manual, Location = new Point(-5000, -5000), Size = new Size(500, 400), ShowInTaskbar = false })
+                using (var canvas = MakeCanvas())
+                {
+                    canvas.Dock = DockStyle.Fill;
+                    host.Controls.Add(canvas);
+                    var paints = 0;
+                    canvas.Paint += (sender, args) => paints++;
+                    host.Show();
+                    var watch = Stopwatch.StartNew();
+                    while (watch.ElapsedMilliseconds < 400)
+                    {
+                        Application.DoEvents();
+                        Thread.Sleep(5);
+                    }
+
+                    host.Close();
+                    Assert.IsTrue(paints < 20, "Canvas repainted " + paints + " times in 400ms; OnPaint should not queue another fit/paint every frame.");
                 }
             });
         }
