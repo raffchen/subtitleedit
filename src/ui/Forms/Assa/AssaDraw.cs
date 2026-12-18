@@ -248,6 +248,10 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             _canvas.CanvasHeight = _document.CanvasHeight;
             _canvas.LineDurationMs = LineDurationMs;
             _canvas.DefaultText = _l.DrawDefaultText;
+            _canvas.ShowGrid = Configuration.Settings.SubtitleSettings.AssaDrawShowGrid;
+            _canvas.BackgroundOpacity = Configuration.Settings.SubtitleSettings.AssaDrawBackgroundOpacity;
+            _canvas.BackgroundStretch = Configuration.Settings.SubtitleSettings.AssaDrawBackgroundStretch;
+            _buttonGrid.Checked = _canvas.ShowGrid;
             _canvas.ResetInteraction();
 
             _animationTimer.Interval = 33;
@@ -499,7 +503,10 @@ namespace Nikse.SubtitleEdit.Forms.Assa
                 Location = new Point(8, 72),
                 Size = new Size(218, 160),
                 IntegralHeight = false,
+                DrawMode = DrawMode.OwnerDrawFixed,
+                ItemHeight = 34,
             };
+            _listShapes.DrawItem += ShapeListDrawItem;
             _listShapes.SelectedIndexChanged += (sender, args) =>
             {
                 var selected = _listShapes.SelectedItem as ShapeListItem;
@@ -997,6 +1004,129 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             }
         }
 
+        private void ShapeListDrawItem(object sender, DrawItemEventArgs e)
+        {
+            if (e.Index < 0)
+            {
+                return;
+            }
+
+            e.DrawBackground();
+            var item = _listShapes.Items[e.Index] as ShapeListItem;
+            if (item == null)
+            {
+                return;
+            }
+
+            var selected = (e.State & DrawItemState.Selected) == DrawItemState.Selected;
+            var textColor = selected ? SystemColors.HighlightText : SystemColors.WindowText;
+            var bounds = item.Item.Bounds;
+            var width = bounds.Right - bounds.Left;
+            var height = bounds.Bottom - bounds.Top;
+            if (width > 0.01f && height > 0.01f)
+            {
+                var thumb = new RectangleF(e.Bounds.X + 3, e.Bounds.Y + 3, 28, e.Bounds.Height - 6);
+                var scale = Math.Min(thumb.Width / width, thumb.Height / height);
+                var offsetX = thumb.X + (thumb.Width - width * scale) / 2f - bounds.Left * scale;
+                var offsetY = thumb.Y + (thumb.Height - height * scale) / 2f - bounds.Top * scale;
+                try
+                {
+                    foreach (var shape in item.Item.Template)
+                    {
+                        if (shape.Points.Count < 2 || shape.IsTextBox)
+                        {
+                            continue;
+                        }
+
+                        using (var path = BuildThumbnailPath(shape, scale, offsetX, offsetY))
+                        {
+                            if (path.PointCount == 0)
+                            {
+                                continue;
+                            }
+
+                            Color color;
+                            if (shape.IsEraser)
+                            {
+                                color = Color.FromArgb(120, 120, 120);
+                            }
+                            else if (item.Item.HasOwnColors)
+                            {
+                                color = shape.ForeColor;
+                            }
+                            else
+                            {
+                                color = selected ? SystemColors.HighlightText : Color.FromArgb(90, 90, 90);
+                            }
+
+                            if (shape.Points.Count > 2)
+                            {
+                                using (var brush = new SolidBrush(color))
+                                {
+                                    e.Graphics.FillPath(brush, path);
+                                }
+                            }
+                            else
+                            {
+                                using (var pen = new Pen(color, 1.5f))
+                                {
+                                    e.Graphics.DrawPath(pen, path);
+                                }
+                            }
+                        }
+                    }
+                }
+                catch
+                {
+                    // ignore malformed user shapes
+                }
+            }
+
+            var textRect = new Rectangle(e.Bounds.X + 35, e.Bounds.Y, e.Bounds.Width - 36, e.Bounds.Height);
+            TextRenderer.DrawText(e.Graphics, item.Name, e.Font, textRect, textColor,
+                TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+            e.DrawFocusRectangle();
+        }
+
+        private static GraphicsPath BuildThumbnailPath(DrawShape shape, float scale, float offsetX, float offsetY)
+        {
+            var path = new GraphicsPath(FillMode.Winding);
+            if (shape.Points.Count == 0)
+            {
+                return path;
+            }
+
+            var current = new PointF(shape.Points[0].X * scale + offsetX, shape.Points[0].Y * scale + offsetY);
+            var i = 1;
+            while (i < shape.Points.Count)
+            {
+                var point = shape.Points[i];
+                if (point.DrawType == DrawCoordinateType.BezierCurveSupport1 && i + 2 < shape.Points.Count)
+                {
+                    var c1 = new PointF(point.X * scale + offsetX, point.Y * scale + offsetY);
+                    var c2 = new PointF(shape.Points[i + 1].X * scale + offsetX, shape.Points[i + 1].Y * scale + offsetY);
+                    var end = new PointF(shape.Points[i + 2].X * scale + offsetX, shape.Points[i + 2].Y * scale + offsetY);
+                    path.AddBezier(current, c1, c2, end);
+                    current = end;
+                    i += 3;
+                }
+                else
+                {
+                    var next = new PointF(point.X * scale + offsetX, point.Y * scale + offsetY);
+                    path.AddLine(current, next);
+                    current = next;
+                    i++;
+                }
+            }
+
+            if (shape.Points.Count > 2)
+            {
+                path.CloseFigure();
+            }
+
+            return path;
+        }
+
         private string GetLanguageString(string key)
         {
             if (string.IsNullOrEmpty(key))
@@ -1161,6 +1291,7 @@ namespace Nikse.SubtitleEdit.Forms.Assa
         {
             _canvas.ToggleGrid();
             _buttonGrid.Checked = _canvas.ShowGrid;
+            Configuration.Settings.SubtitleSettings.AssaDrawShowGrid = _canvas.ShowGrid;
         }
 
         private void AddNewLayer()
@@ -1981,6 +2112,8 @@ namespace Nikse.SubtitleEdit.Forms.Assa
 
             _canvas.BackgroundOpacity = (double)_numericBackgroundOpacity.Value;
             _canvas.BackgroundStretch = _checkBackgroundStretch.Checked;
+            Configuration.Settings.SubtitleSettings.AssaDrawBackgroundOpacity = _canvas.BackgroundOpacity;
+            Configuration.Settings.SubtitleSettings.AssaDrawBackgroundStretch = _canvas.BackgroundStretch;
             _canvas.InvalidateCanvas();
         }
 
@@ -2046,6 +2179,7 @@ namespace Nikse.SubtitleEdit.Forms.Assa
         {
             _canvas.BackgroundStretch = !_canvas.BackgroundStretch;
             _checkBackgroundStretch.Checked = _canvas.BackgroundStretch;
+            Configuration.Settings.SubtitleSettings.AssaDrawBackgroundStretch = _canvas.BackgroundStretch;
             _canvas.InvalidateCanvas();
             UpdateBackgroundMenuState();
         }
@@ -3575,9 +3709,17 @@ namespace Nikse.SubtitleEdit.Forms.Assa
                 e.Handled = true;
                 e.SuppressKeyPress = true;
             }
-            else if (e.KeyCode == Keys.Delete)
+            else if (e.KeyCode == Keys.Delete || e.KeyCode == Keys.Back)
             {
-                _canvas.DeleteSelection();
+                if (_canvas.ActiveShape != null)
+                {
+                    _canvas.RemoveLastDrawnPoint();
+                }
+                else
+                {
+                    _canvas.DeleteSelection();
+                }
+
                 e.Handled = true;
             }
             else if (e.KeyCode == Keys.Enter)

@@ -13,6 +13,9 @@ namespace Nikse.SubtitleEdit.Core.Settings
         public bool AssaResolutionPromptChange { get; set; }
         public bool AssaShowScaledBorderAndShadow { get; set; }
         public bool AssaShowPlayDepth { get; set; }
+        public double AssaDrawBackgroundOpacity { get; set; }
+        public bool AssaDrawBackgroundStretch { get; set; }
+        public bool AssaDrawShowGrid { get; set; }
         public string DCinemaFontFile { get; set; }
         public string DCinemaLoadFontResource { get; set; }
         public int DCinemaFontSize { get; set; }
@@ -115,6 +118,9 @@ namespace Nikse.SubtitleEdit.Core.Settings
             AssaResolutionPromptChange = true;
             AssaShowScaledBorderAndShadow = true;
             AssaShowPlayDepth = true;
+            AssaDrawBackgroundOpacity = 0.6;
+            AssaDrawBackgroundStretch = false;
+            AssaDrawShowGrid = true;
 
             DCinemaFontFile = "Arial.ttf";
             DCinemaLoadFontResource = "urn:uuid:3dec6dc0-39d0-498d-97d0-928d2eb78391";

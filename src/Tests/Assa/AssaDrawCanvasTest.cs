@@ -94,6 +94,34 @@ namespace Tests.Assa
         }
 
         [TestMethod]
+        public void RemoveLastDrawnPoint_RemovesBezierTripletAndPoint()
+        {
+            RunSta(() =>
+            {
+                using (var canvas = MakeCanvas())
+                {
+                    canvas.CurrentTool = DrawingTool.Line;
+                    MouseDown(canvas, new PointF(10, 10));
+                    MouseDown(canvas, new PointF(100, 10));
+                    MouseDown(canvas, new PointF(100, 100));
+                    Assert.AreEqual(3, canvas.ActiveShape.Points.Count);
+                    canvas.RemoveLastDrawnPoint();
+                    Assert.AreEqual(2, canvas.ActiveShape.Points.Count);
+                    canvas.RemoveLastDrawnPoint();
+                    canvas.RemoveLastDrawnPoint();
+                    Assert.IsNull(canvas.ActiveShape);
+
+                    canvas.CurrentTool = DrawingTool.Bezier;
+                    MouseDown(canvas, new PointF(10, 10));
+                    MouseDown(canvas, new PointF(100, 100));
+                    Assert.AreEqual(4, canvas.ActiveShape.Points.Count);
+                    canvas.RemoveLastDrawnPoint();
+                    Assert.AreEqual(1, canvas.ActiveShape.Points.Count);
+                }
+            });
+        }
+
+        [TestMethod]
         public void RectangleAndCircleTools_Drag_CreateShapes()
         {
             RunSta(() =>

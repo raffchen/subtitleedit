@@ -390,6 +390,40 @@ namespace Nikse.SubtitleEdit.Controls
             }
         }
 
+        public void RemoveLastDrawnPoint()
+        {
+            if (_activeShape == null || _activeShape.Points.Count == 0)
+            {
+                return;
+            }
+
+            var count = _activeShape.Points.Count;
+            var last = _activeShape.Points[count - 1];
+            if (last.DrawType == DrawCoordinateType.BezierCurve && count >= 3 &&
+                _activeShape.Points[count - 2].DrawType == DrawCoordinateType.BezierCurveSupport2 &&
+                _activeShape.Points[count - 3].DrawType == DrawCoordinateType.BezierCurveSupport1)
+            {
+                _activeShape.Points.RemoveRange(count - 3, 3);
+            }
+            else
+            {
+                _activeShape.Points.RemoveAt(count - 1);
+            }
+
+            if (_activeShape.Points.Count == 0)
+            {
+                _activeShape = null;
+                _activePoint = null;
+                RaiseSelectionChanged();
+            }
+            else
+            {
+                _activePoint = _activeShape.Points[_activeShape.Points.Count - 1];
+            }
+
+            Invalidate();
+        }
+
         public void CancelDrawing()
         {
             if (_activeShape != null)

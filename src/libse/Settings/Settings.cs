@@ -4731,6 +4731,28 @@ namespace Nikse.SubtitleEdit.Core.Settings
                     settings.SubtitleSettings.AssaShowPlayDepth = Convert.ToBoolean(subNode.InnerText, CultureInfo.InvariantCulture);
                 }
 
+                subNode = node.SelectSingleNode("AssaDrawBackgroundOpacity");
+                if (subNode != null)
+                {
+                    double opacity;
+                    if (double.TryParse(subNode.InnerText, NumberStyles.Float, CultureInfo.InvariantCulture, out opacity))
+                    {
+                        settings.SubtitleSettings.AssaDrawBackgroundOpacity = Math.Max(0.05, Math.Min(1.0, opacity));
+                    }
+                }
+
+                subNode = node.SelectSingleNode("AssaDrawBackgroundStretch");
+                if (subNode != null)
+                {
+                    settings.SubtitleSettings.AssaDrawBackgroundStretch = Convert.ToBoolean(subNode.InnerText, CultureInfo.InvariantCulture);
+                }
+
+                subNode = node.SelectSingleNode("AssaDrawShowGrid");
+                if (subNode != null)
+                {
+                    settings.SubtitleSettings.AssaDrawShowGrid = Convert.ToBoolean(subNode.InnerText, CultureInfo.InvariantCulture);
+                }
+
                 subNode = node.SelectSingleNode("AssaShowScaledBorderAndShadow");
                 if (subNode != null)
                 {
@@ -9741,6 +9763,9 @@ namespace Nikse.SubtitleEdit.Core.Settings
                 xmlWriter.WriteElementString("AssaResolutionPromptChange", settings.SubtitleSettings.AssaResolutionPromptChange.ToString(CultureInfo.InvariantCulture));
                 xmlWriter.WriteElementString("AssaShowPlayDepth", settings.SubtitleSettings.AssaShowPlayDepth.ToString(CultureInfo.InvariantCulture));
                 xmlWriter.WriteElementString("AssaShowScaledBorderAndShadow", settings.SubtitleSettings.AssaShowScaledBorderAndShadow.ToString(CultureInfo.InvariantCulture));
+                xmlWriter.WriteElementString("AssaDrawBackgroundOpacity", settings.SubtitleSettings.AssaDrawBackgroundOpacity.ToString(CultureInfo.InvariantCulture));
+                xmlWriter.WriteElementString("AssaDrawBackgroundStretch", settings.SubtitleSettings.AssaDrawBackgroundStretch.ToString(CultureInfo.InvariantCulture));
+                xmlWriter.WriteElementString("AssaDrawShowGrid", settings.SubtitleSettings.AssaDrawShowGrid.ToString(CultureInfo.InvariantCulture));
 
                 xmlWriter.WriteElementString("DCinemaFontFile", settings.SubtitleSettings.DCinemaFontFile);
                 xmlWriter.WriteElementString("DCinemaFontSize", settings.SubtitleSettings.DCinemaFontSize.ToString(CultureInfo.InvariantCulture));
