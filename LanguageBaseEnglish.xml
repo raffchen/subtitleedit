@@ -294,6 +294,25 @@ Note: Do check free disk space.</WaveFileMalformed>
     <Spikes>Spikes</Spikes>
     <Bubbles>Bubbles</Bubbles>
     <Circle>Circle</Circle>
+    <Wave>Wave</Wave>
+    <Hexagon>Hexagon</Hexagon>
+    <TornPaper>Torn paper</TornPaper>
+    <Cloud>Cloud</Cloud>
+    <TornPaperDouble>Torn paper (top &amp; bottom)</TornPaperDouble>
+    <Starburst>Starburst</Starburst>
+    <Scroll>Scroll / Parchment</Scroll>
+    <Pill>Pill</Pill>
+    <CutCorners>Cut corners</CutCorners>
+    <Slanted>Slanted</Slanted>
+    <Ticket>Ticket</Ticket>
+    <SpeechBubble>Speech bubble</SpeechBubble>
+    <Ribbon>Ribbon</Ribbon>
+    <BrushStroke>Brush stroke</BrushStroke>
+    <CornerBrackets>Corner brackets</CornerBrackets>
+    <UnderlineBar>Underline bar</UnderlineBar>
+    <Frame>Frame</Frame>
+    <ArrowTag>Arrow tag</ArrowTag>
+    <SideBar>Side bar</SideBar>
     <MarginX>MarginX</MarginX>
     <MarginY>MarginY</MarginY>
     <OnlyDrawing>Only drawing</OnlyDrawing>

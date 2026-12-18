@@ -1,4 +1,5 @@
-﻿using NCalc;
+using NCalc;
+using Nikse.SubtitleEdit.Core.Assa;
 using Nikse.SubtitleEdit.Core.Common;
 using Nikse.SubtitleEdit.Core.SubtitleFormats;
 using Nikse.SubtitleEdit.Forms.Options;
@@ -59,6 +60,14 @@ namespace Nikse.SubtitleEdit.Forms.Assa
         private long _totalFrames;
         private FileSystemWatcher _drawingFileWatcher;
         private readonly Subtitle _wholeSubtitle;
+        private static readonly string[] BoxStyleKeys =
+        {
+            "square", "rounded", "circle", "spikes", "bubbles",
+            "wave", "hexagon", "tornpaper", "cloud", "tornpaperdouble",
+            "starburst", "scroll", "pill", "cutcorners", "slanted",
+            "ticket", "speechbubble", "ribbon", "brushstroke", "cornerbrackets",
+            "underline", "frame", "arrowtag", "sidebar",
+        };
 
         public AssSetBackground(Subtitle subtitle, int[] selectedIndices, string videoFileName, VideoInfo videoInfo, double videoPositionSeconds)
         {
@@ -84,30 +93,32 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             comboBoxBoxStyle.Items.Add(LanguageSettings.Current.AssaSetBackgroundBox.Circle);
             comboBoxBoxStyle.Items.Add(LanguageSettings.Current.AssaSetBackgroundBox.Spikes);
             comboBoxBoxStyle.Items.Add(LanguageSettings.Current.AssaSetBackgroundBox.Bubbles);
+            comboBoxBoxStyle.Items.Add(LanguageSettings.Current.AssaSetBackgroundBox.Wave);
+            comboBoxBoxStyle.Items.Add(LanguageSettings.Current.AssaSetBackgroundBox.Hexagon);
+            comboBoxBoxStyle.Items.Add(LanguageSettings.Current.AssaSetBackgroundBox.TornPaper);
+            comboBoxBoxStyle.Items.Add(LanguageSettings.Current.AssaSetBackgroundBox.Cloud);
+            comboBoxBoxStyle.Items.Add(LanguageSettings.Current.AssaSetBackgroundBox.TornPaperDouble);
+            comboBoxBoxStyle.Items.Add(LanguageSettings.Current.AssaSetBackgroundBox.Starburst);
+            comboBoxBoxStyle.Items.Add(LanguageSettings.Current.AssaSetBackgroundBox.Scroll);
+            comboBoxBoxStyle.Items.Add(LanguageSettings.Current.AssaSetBackgroundBox.Pill);
+            comboBoxBoxStyle.Items.Add(LanguageSettings.Current.AssaSetBackgroundBox.CutCorners);
+            comboBoxBoxStyle.Items.Add(LanguageSettings.Current.AssaSetBackgroundBox.Slanted);
+            comboBoxBoxStyle.Items.Add(LanguageSettings.Current.AssaSetBackgroundBox.Ticket);
+            comboBoxBoxStyle.Items.Add(LanguageSettings.Current.AssaSetBackgroundBox.SpeechBubble);
+            comboBoxBoxStyle.Items.Add(LanguageSettings.Current.AssaSetBackgroundBox.Ribbon);
+            comboBoxBoxStyle.Items.Add(LanguageSettings.Current.AssaSetBackgroundBox.BrushStroke);
+            comboBoxBoxStyle.Items.Add(LanguageSettings.Current.AssaSetBackgroundBox.CornerBrackets);
+            comboBoxBoxStyle.Items.Add(LanguageSettings.Current.AssaSetBackgroundBox.UnderlineBar);
+            comboBoxBoxStyle.Items.Add(LanguageSettings.Current.AssaSetBackgroundBox.Frame);
+            comboBoxBoxStyle.Items.Add(LanguageSettings.Current.AssaSetBackgroundBox.ArrowTag);
+            comboBoxBoxStyle.Items.Add(LanguageSettings.Current.AssaSetBackgroundBox.SideBar);
+            comboBoxBoxStyle.DropDownHeight = 300;
 
             buttonOK.Text = LanguageSettings.Current.General.Ok;
             buttonCancel.Text = LanguageSettings.Current.General.Cancel;
 
-            if (Configuration.Settings.Tools.AssaBgBoxStyle == "bubbles")
-            {
-                comboBoxBoxStyle.SelectedIndex = 4;
-            }
-            else if (Configuration.Settings.Tools.AssaBgBoxStyle == "spikes")
-            {
-                comboBoxBoxStyle.SelectedIndex = 3;
-            }
-            else if (Configuration.Settings.Tools.AssaBgBoxStyle == "circle")
-            {
-                comboBoxBoxStyle.SelectedIndex = 2;
-            }
-            else if (Configuration.Settings.Tools.AssaBgBoxStyle == "rounded")
-            {
-                comboBoxBoxStyle.SelectedIndex = 1;
-            }
-            else
-            {
-                comboBoxBoxStyle.SelectedIndex = 0;
-            }
+            var savedStyleIndex = Array.FindIndex(BoxStyleKeys, k => string.Equals(k, Configuration.Settings.Tools.AssaBgBoxStyle, StringComparison.OrdinalIgnoreCase));
+            comboBoxBoxStyle.SelectedIndex = savedStyleIndex >= 0 ? savedStyleIndex : 0;
 
             Text = LanguageSettings.Current.AssaSetBackgroundBox.Title;
             groupBoxPadding.Text = LanguageSettings.Current.AssaSetBackgroundBox.Padding;
@@ -684,26 +695,9 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             _closing = true;
             _mpv?.Dispose();
 
-            if (comboBoxBoxStyle.SelectedIndex == 4)
-            {
-                Configuration.Settings.Tools.AssaBgBoxStyle = "bubbles";
-            }
-            else if (comboBoxBoxStyle.SelectedIndex == 3)
-            {
-                Configuration.Settings.Tools.AssaBgBoxStyle = "spikes";
-            }
-            else if (comboBoxBoxStyle.SelectedIndex == 2)
-            {
-                Configuration.Settings.Tools.AssaBgBoxStyle = "circle";
-            }
-            else if (comboBoxBoxStyle.SelectedIndex == 1)
-            {
-                Configuration.Settings.Tools.AssaBgBoxStyle = "rounded";
-            }
-            else
-            {
-                Configuration.Settings.Tools.AssaBgBoxStyle = "square";
-            }
+            Configuration.Settings.Tools.AssaBgBoxStyle = comboBoxBoxStyle.SelectedIndex >= 0 && comboBoxBoxStyle.SelectedIndex < BoxStyleKeys.Length
+                ? BoxStyleKeys[comboBoxBoxStyle.SelectedIndex]
+                : "square";
 
             Configuration.Settings.Tools.AssaBgBoxStyleCircleAdjustY = (int)numericUpDownCircleY.Value;
             Configuration.Settings.Tools.AssaBgBoxStyleRadius = (int)numericUpDownRadius.Value;
@@ -1051,6 +1045,17 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             var bottom = posAndSize.Bottom;
             var right = posAndSize.Right;
             var height = bottom - y;
+
+            if (comboBoxBoxStyle.SelectedIndex >= 5)
+            {
+                return AssaBackgroundBoxGenerator.GenerateBackgroundBox(
+                    comboBoxBoxStyle.SelectedIndex,
+                    (int)numericUpDownRadius.Value,
+                    x,
+                    right,
+                    y,
+                    bottom);
+            }
 
             if (comboBoxBoxStyle.SelectedIndex == 4) // bubbles
             {

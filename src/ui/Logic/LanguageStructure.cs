@@ -310,6 +310,25 @@ namespace Nikse.SubtitleEdit.Logic
             public string Spikes { get; set; }
             public string Bubbles { get; set; }
             public string Circle { get; set; }
+            public string Wave { get; set; }
+            public string Hexagon { get; set; }
+            public string TornPaper { get; set; }
+            public string Cloud { get; set; }
+            public string TornPaperDouble { get; set; }
+            public string Starburst { get; set; }
+            public string Scroll { get; set; }
+            public string Pill { get; set; }
+            public string CutCorners { get; set; }
+            public string Slanted { get; set; }
+            public string Ticket { get; set; }
+            public string SpeechBubble { get; set; }
+            public string Ribbon { get; set; }
+            public string BrushStroke { get; set; }
+            public string CornerBrackets { get; set; }
+            public string UnderlineBar { get; set; }
+            public string Frame { get; set; }
+            public string ArrowTag { get; set; }
+            public string SideBar { get; set; }
             public string MarginX { get; set; }
             public string MarginY { get; set; }
             public string OnlyDrawing { get; set; }

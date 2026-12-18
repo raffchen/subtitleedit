@@ -793,6 +793,63 @@ namespace Nikse.SubtitleEdit.Logic
                 case "AssaSetBackgroundBox/Circle":
                     language.AssaSetBackgroundBox.Circle = reader.Value;
                     break;
+                case "AssaSetBackgroundBox/Wave":
+                    language.AssaSetBackgroundBox.Wave = reader.Value;
+                    break;
+                case "AssaSetBackgroundBox/Hexagon":
+                    language.AssaSetBackgroundBox.Hexagon = reader.Value;
+                    break;
+                case "AssaSetBackgroundBox/TornPaper":
+                    language.AssaSetBackgroundBox.TornPaper = reader.Value;
+                    break;
+                case "AssaSetBackgroundBox/Cloud":
+                    language.AssaSetBackgroundBox.Cloud = reader.Value;
+                    break;
+                case "AssaSetBackgroundBox/TornPaperDouble":
+                    language.AssaSetBackgroundBox.TornPaperDouble = reader.Value;
+                    break;
+                case "AssaSetBackgroundBox/Starburst":
+                    language.AssaSetBackgroundBox.Starburst = reader.Value;
+                    break;
+                case "AssaSetBackgroundBox/Scroll":
+                    language.AssaSetBackgroundBox.Scroll = reader.Value;
+                    break;
+                case "AssaSetBackgroundBox/Pill":
+                    language.AssaSetBackgroundBox.Pill = reader.Value;
+                    break;
+                case "AssaSetBackgroundBox/CutCorners":
+                    language.AssaSetBackgroundBox.CutCorners = reader.Value;
+                    break;
+                case "AssaSetBackgroundBox/Slanted":
+                    language.AssaSetBackgroundBox.Slanted = reader.Value;
+                    break;
+                case "AssaSetBackgroundBox/Ticket":
+                    language.AssaSetBackgroundBox.Ticket = reader.Value;
+                    break;
+                case "AssaSetBackgroundBox/SpeechBubble":
+                    language.AssaSetBackgroundBox.SpeechBubble = reader.Value;
+                    break;
+                case "AssaSetBackgroundBox/Ribbon":
+                    language.AssaSetBackgroundBox.Ribbon = reader.Value;
+                    break;
+                case "AssaSetBackgroundBox/BrushStroke":
+                    language.AssaSetBackgroundBox.BrushStroke = reader.Value;
+                    break;
+                case "AssaSetBackgroundBox/CornerBrackets":
+                    language.AssaSetBackgroundBox.CornerBrackets = reader.Value;
+                    break;
+                case "AssaSetBackgroundBox/UnderlineBar":
+                    language.AssaSetBackgroundBox.UnderlineBar = reader.Value;
+                    break;
+                case "AssaSetBackgroundBox/Frame":
+                    language.AssaSetBackgroundBox.Frame = reader.Value;
+                    break;
+                case "AssaSetBackgroundBox/ArrowTag":
+                    language.AssaSetBackgroundBox.ArrowTag = reader.Value;
+                    break;
+                case "AssaSetBackgroundBox/SideBar":
+                    language.AssaSetBackgroundBox.SideBar = reader.Value;
+                    break;
                 case "AssaSetBackgroundBox/MarginX":
                     language.AssaSetBackgroundBox.MarginX = reader.Value;
                     break;
