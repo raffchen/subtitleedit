@@ -60,6 +60,8 @@ namespace Nikse.SubtitleEdit.Forms.Assa
         private long _totalFrames;
         private FileSystemWatcher _drawingFileWatcher;
         private readonly Subtitle _wholeSubtitle;
+        private double _playResScaleX = 1.0;
+        private double _playResScaleY = 1.0;
         private static readonly string[] BoxStyleKeys =
         {
             "square", "rounded", "circle", "spikes", "bubbles",
@@ -224,6 +226,7 @@ namespace Nikse.SubtitleEdit.Forms.Assa
                 _videoInfo = UiUtil.GetVideoInfo(_videoFileName);
             }
 
+            UpdatePlayResScale();
             comboBoxBoxStyle_SelectedIndexChanged(null, null);
             SetPosition_ResizeEnd(null, null);
             buttonAssaDraw.Visible = File.Exists(Path.Combine(Configuration.PluginsDirectory, "AssaDraw.dll"));
@@ -238,6 +241,38 @@ namespace Nikse.SubtitleEdit.Forms.Assa
                 _boxStyleName = $"SE-box-bg{_random.Next(1234)}";
                 tryCount++;
             }
+        }
+
+        private void UpdatePlayResScale()
+        {
+            var playResX = _videoInfo != null && _videoInfo.Width > 0 ? _videoInfo.Width : 1920;
+            var playResY = _videoInfo != null && _videoInfo.Height > 0 ? _videoInfo.Height : 1080;
+            if (!string.IsNullOrEmpty(_subtitleWithNewHeader.Header))
+            {
+                int parsed;
+                if (int.TryParse(AdvancedSubStationAlpha.GetTagValueFromHeader("PlayResX", "[Script Info]", _subtitleWithNewHeader.Header), out parsed) && parsed > 0)
+                {
+                    playResX = parsed;
+                }
+
+                if (int.TryParse(AdvancedSubStationAlpha.GetTagValueFromHeader("PlayResY", "[Script Info]", _subtitleWithNewHeader.Header), out parsed) && parsed > 0)
+                {
+                    playResY = parsed;
+                }
+            }
+
+            _playResScaleX = _videoInfo != null && _videoInfo.Width > 0 ? (double)playResX / _videoInfo.Width : 1.0;
+            _playResScaleY = _videoInfo != null && _videoInfo.Height > 0 ? (double)playResY / _videoInfo.Height : 1.0;
+        }
+
+        private int ScaleX(int value)
+        {
+            return (int)Math.Round(value * _playResScaleX, MidpointRounding.AwayFromZero);
+        }
+
+        private int ScaleY(int value)
+        {
+            return (int)Math.Round(value * _playResScaleY, MidpointRounding.AwayFromZero);
         }
 
         private static void SafeNumericUpDownAssign(NikseUpDown numericUpDown, int value)
@@ -575,8 +610,12 @@ namespace Nikse.SubtitleEdit.Forms.Assa
         {
             if (_drawing != null)
             {
-                var marginH = (int)numericUpDownDrawingMarginH.Value;
-                var marginV = (int)numericUpDownDrawingMarginV.Value;
+                x = ScaleX(x);
+                right = ScaleX(right);
+                top = ScaleY(top);
+                bottom = ScaleY(bottom);
+                var marginH = ScaleX((int)numericUpDownDrawingMarginH.Value);
+                var marginV = ScaleY((int)numericUpDownDrawingMarginV.Value);
                 var height = bottom - top;
                 var width = right - x;
                 var pos = string.Empty;
@@ -781,6 +820,7 @@ namespace Nikse.SubtitleEdit.Forms.Assa
                 }
             }
 
+            UpdatePlayResScale();
             CalcPositionAndSize();
             Application.DoEvents();
             GeneratePreviewViaMpv();
@@ -1040,17 +1080,17 @@ namespace Nikse.SubtitleEdit.Forms.Assa
 
         private string GenerateBackgroundBox(PositionAndSize posAndSize)
         {
-            var x = posAndSize.Left;
-            var y = posAndSize.Top;
-            var bottom = posAndSize.Bottom;
-            var right = posAndSize.Right;
+            var x = ScaleX(posAndSize.Left);
+            var y = ScaleY(posAndSize.Top);
+            var bottom = ScaleY(posAndSize.Bottom);
+            var right = ScaleX(posAndSize.Right);
             var height = bottom - y;
 
             if (comboBoxBoxStyle.SelectedIndex >= 5)
             {
                 return AssaBackgroundBoxGenerator.GenerateBackgroundBox(
                     comboBoxBoxStyle.SelectedIndex,
-                    (int)numericUpDownRadius.Value,
+                    Math.Max(1, ScaleY((int)numericUpDownRadius.Value)),
                     x,
                     right,
                     y,
@@ -1061,8 +1101,8 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             {
                 var sb = new StringBuilder();
                 sb.Append($"{{\\p1}}m {x} {y} b ");
-                var step = (int)numericUpDownBubbleStep.Value;
-                var maxSpike = (int)numericUpDownBubbleHeight.Value;
+                var step = Math.Max(1, ScaleX((int)numericUpDownBubbleStep.Value));
+                var maxSpike = Math.Max(2, ScaleY((int)numericUpDownBubbleHeight.Value));
                 var minSpike = Math.Min(10, maxSpike - 1);
                 for (var i = x; i <= right; i += step) // top side
                 {
@@ -1117,8 +1157,8 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             {
                 var sb = new StringBuilder();
                 sb.Append($"{{\\p1}}m {x} {y} l ");
-                var step = (int)numericUpDownSpikesStep.Value;
-                var maxSpike = (int)numericUpDownSpikesMax.Value;
+                var step = Math.Max(1, ScaleX((int)numericUpDownSpikesStep.Value));
+                var maxSpike = Math.Max(2, ScaleY((int)numericUpDownSpikesMax.Value));
                 var minSpike = Math.Min(10, maxSpike - 1);
                 for (var i = x; i <= right; i += step)
                 {
@@ -1159,14 +1199,14 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             if (comboBoxBoxStyle.SelectedIndex == 2) // circle
             {
                 var halfHeight = (int)Math.Round(height / 2.0, MidpointRounding.AwayFromZero);
-                var extraY = (int)numericUpDownCircleY.Value + Math.Round(height * 0.66, MidpointRounding.AwayFromZero);
+                var extraY = ScaleY((int)numericUpDownCircleY.Value) + Math.Round(height * 0.66, MidpointRounding.AwayFromZero);
                 var middleY = y + halfHeight;
                 return $"{{\\p1}}m {x} {middleY} b {x} {bottom + extraY} {right} {bottom + extraY} {right} {middleY} {right} {y - extraY} {x} {y - extraY} {x} {middleY}{{\\p0}}";
             }
 
             if (comboBoxBoxStyle.SelectedIndex == 1) // rounded corners
             {
-                var radius = (int)numericUpDownRadius.Value;
+                var radius = Math.Max(1, ScaleY((int)numericUpDownRadius.Value));
                 radius = Math.Min((bottom - y) / 2, radius); // do not allow overflow
                 x += radius;
                 right -= radius;
