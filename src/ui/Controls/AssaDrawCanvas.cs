@@ -86,7 +86,7 @@ namespace Nikse.SubtitleEdit.Controls
             DoubleBuffered = true;
         }
 
-        public List<DrawShape> Shapes { get; } = new List<DrawShape>();
+        public List<DrawShape> Shapes { get; set; } = new List<DrawShape>();
         public List<DrawShape> SelectedShapes { get; } = new List<DrawShape>();
         public int CanvasWidth { get; set; } = 1920;
         public int CanvasHeight { get; set; } = 1080;
@@ -258,6 +258,26 @@ namespace Nikse.SubtitleEdit.Controls
         public void SelectAll()
         {
             SetSelection(Shapes.Where(s => !s.Hidden));
+        }
+
+        public void SelectShapes(IEnumerable<DrawShape> shapes)
+        {
+            SetSelection(shapes);
+        }
+
+        public void ResetInteraction()
+        {
+            _activeShape = null;
+            _activePoint = null;
+            _rubberBand = false;
+            _marquee = false;
+            _dragShapes = null;
+            _dragOriginals = null;
+            _dragPoint = null;
+            _transformHandle = -1;
+            _transformOriginals = null;
+            SelectedShapes.Clear();
+            Invalidate();
         }
 
         public void CancelDrawing()
