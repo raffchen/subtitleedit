@@ -1,0 +1,70 @@
+using Nikse.SubtitleEdit.Core.Common;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace Nikse.SubtitleEdit.Core.Assa.Effects
+{
+    /// <summary>
+    /// Words appear one after another as they are spoken: each starts transparent and blurred,
+    /// then sharpens and rises from the baseline with a small overshoot. One event per line.
+    /// </summary>
+    public class AdvancedEffectBlurInWords : IAdvancedEffectDisplay
+    {
+        public bool UsesAudio => false;
+
+        public bool Rise { get; set; } = true;
+        public bool UpperCase { get; set; }
+
+        public List<Paragraph> ApplyEffect(string header, List<Paragraph> subtitles, int width, int height, WavePeakData wavePeaks)
+        {
+            var result = new List<Paragraph>();
+            var sb = new StringBuilder();
+            foreach (var sub in subtitles)
+            {
+                var words = CaptionWords.Parse(sub, UpperCase);
+                if (words == null)
+                {
+                    result.Add(AssaEffectUtil.PassThrough(sub));
+                    continue;
+                }
+
+                var style = CaptionWords.GetStyle(header, sub);
+                var blur = AssaEffectUtil.Tag(Math.Max(3, (double)style.FontSize * 0.12));
+                sb.Clear();
+                sb.Append(AssaEffectUtil.ExtractPositionalTags(sub.Text));
+                foreach (var token in words.Tokens)
+                {
+                    if (token.IsWord)
+                    {
+                        var start = (int)Math.Round(words.WordStartMs[token.WordIndex]);
+                        var length = (int)Clamp(words.WordStartMs[token.WordIndex + 1] - start, 120, 280);
+                        sb.Append("{\\alpha&HFF&\\blur").Append(blur);
+                        if (Rise)
+                        {
+                            sb.Append("\\fscy").Append(AssaEffectUtil.Tag((double)style.ScaleY * 0.4))
+                              .Append("\\t(").Append(start).Append(',').Append(start + length).Append(",\\alpha&H00&\\blur0\\fscy").Append(AssaEffectUtil.Tag((double)style.ScaleY * 1.12)).Append(')')
+                              .Append("\\t(").Append(start + length).Append(',').Append(start + length + 100).Append(",\\fscy").Append(AssaEffectUtil.Tag((double)style.ScaleY)).Append(')');
+                        }
+                        else
+                        {
+                            sb.Append("\\t(").Append(start).Append(',').Append(start + length).Append(",\\alpha&H00&\\blur0)");
+                        }
+
+                        sb.Append('}');
+                    }
+
+                    sb.Append(token.Text);
+                }
+
+                var line = AssaEffectUtil.PassThrough(sub);
+                line.Text = sb.ToString();
+                result.Add(line);
+            }
+
+            return result;
+        }
+
+        private static double Clamp(double value, double min, double max) => value < min ? min : value > max ? max : value;
+    }
+}
