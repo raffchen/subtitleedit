@@ -1,4 +1,6 @@
-﻿using Nikse.SubtitleEdit.Core.Common;
+using Nikse.SubtitleEdit.Core.Assa;
+using Nikse.SubtitleEdit.Core.Common;
+using Nikse.SubtitleEdit.Core.SubtitleFormats;
 using Nikse.SubtitleEdit.Core.ContainerFormats.Matroska;
 using Nikse.SubtitleEdit.Forms;
 using System;
@@ -9,6 +11,7 @@ using System.Drawing.Imaging;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 
 namespace Nikse.SubtitleEdit.Logic
 {
@@ -344,6 +347,162 @@ namespace Nikse.SubtitleEdit.Logic
             }
 
             return drawText;
+        }
+
+        public static bool HasFfmpeg()
+        {
+            if (!Configuration.IsRunningOnWindows)
+            {
+                return true;
+            }
+
+            var location = Configuration.Settings.General.FFmpegLocation;
+            return !string.IsNullOrWhiteSpace(location) && File.Exists(location);
+        }
+
+        private static readonly Regex FadeTagRegex = new Regex(@"\\fade?\s*\([^)]*\)", RegexOptions.Compiled);
+
+        private static string RemoveFadeTags(string text)
+        {
+            if (string.IsNullOrEmpty(text) || (!text.Contains("\\fad") && !text.Contains("\\fade")))
+            {
+                return text;
+            }
+
+            return FadeTagRegex.Replace(text, string.Empty).Replace("{}", string.Empty);
+        }
+
+        private static string WriteEmbeddedFontsToTempFolder(string footer)
+        {
+            var fonts = AssaFontEmbedder.GetEmbeddedFonts(footer);
+            if (fonts.Count == 0)
+            {
+                return null;
+            }
+
+            var folder = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
+            try
+            {
+                Directory.CreateDirectory(folder);
+                foreach (var font in fonts)
+                {
+                    File.WriteAllBytes(Path.Combine(folder, font.FileName), font.Bytes);
+                }
+
+                return folder;
+            }
+            catch
+            {
+                return Directory.Exists(folder) ? folder : null;
+            }
+        }
+
+        /// <summary>
+        /// Renders an ASSA subtitle at t=0 to a transparent PNG using ffmpeg + libass.
+        /// Returns null when ffmpeg is unavailable or rendering fails; caller owns the returned file.
+        /// </summary>
+        public static string GetScreenShotWithSubtitle(Subtitle subtitle, int width, int height)
+        {
+            if (subtitle == null || subtitle.Paragraphs.Count == 0 || !HasFfmpeg())
+            {
+                return null;
+            }
+
+            if (width % 2 == 1)
+            {
+                width++;
+            }
+
+            if (height % 2 == 1)
+            {
+                height++;
+            }
+
+            var tempAssFileName = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString() + ".ass");
+            var outputFileName = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString() + ".png");
+            string fontsDirName = null;
+            try
+            {
+                var copy = new Subtitle(subtitle, false);
+                foreach (var paragraph in copy.Paragraphs)
+                {
+                    var duration = paragraph.EndTime.TotalMilliseconds - paragraph.StartTime.TotalMilliseconds;
+                    paragraph.StartTime = new TimeCode(0);
+                    paragraph.EndTime = new TimeCode(Math.Max(100, duration));
+                    paragraph.Text = RemoveFadeTags(paragraph.Text);
+                }
+
+                var assa = new AdvancedSubStationAlpha();
+                File.WriteAllText(tempAssFileName, assa.ToText(copy, string.Empty));
+                fontsDirName = WriteEmbeddedFontsToTempFolder(copy.Footer);
+                var fontsDirArg = fontsDirName == null ? string.Empty : ":fontsdir=" + Path.GetFileName(fontsDirName);
+                var process = new Process
+                {
+                    StartInfo =
+                    {
+                        FileName = GetFfmpegLocation(),
+                        Arguments = "-f lavfi -i \"color=c=black@0.0:s=" + width.ToString(CultureInfo.InvariantCulture) + "x" + height.ToString(CultureInfo.InvariantCulture) +
+                                    ":d=0.1,format=rgba,subtitles=f=" + Path.GetFileName(tempAssFileName) + ":alpha=1" + fontsDirArg +
+                                    "\" -frames:v 1 -c:v png \"" + outputFileName + "\"",
+                        UseShellExecute = false,
+                        CreateNoWindow = true,
+                        WorkingDirectory = Path.GetDirectoryName(tempAssFileName) ?? string.Empty,
+                    }
+                };
+                if (!process.Start())
+                {
+                    return null;
+                }
+
+                if (!process.WaitForExit(15000))
+                {
+                    try
+                    {
+                        process.Kill();
+                    }
+                    catch
+                    {
+                        // ignore
+                    }
+
+                    return null;
+                }
+
+                return File.Exists(outputFileName) ? outputFileName : null;
+            }
+            catch
+            {
+                return null;
+            }
+            finally
+            {
+                try
+                {
+                    if (File.Exists(tempAssFileName))
+                    {
+                        File.Delete(tempAssFileName);
+                    }
+                }
+                catch
+                {
+                    // ignore cleanup
+                }
+
+                if (fontsDirName != null)
+                {
+                    try
+                    {
+                        if (Directory.Exists(fontsDirName))
+                        {
+                            Directory.Delete(fontsDirName, true);
+                        }
+                    }
+                    catch
+                    {
+                        // ignore cleanup
+                    }
+                }
+            }
         }
 
         public static string GetScreenShot(string inputFileName, string timeCode, string colorMatrix = "")
