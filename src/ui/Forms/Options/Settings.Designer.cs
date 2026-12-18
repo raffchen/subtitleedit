@@ -1,4 +1,4 @@
-﻿using Nikse.SubtitleEdit.Core.Common;
+using Nikse.SubtitleEdit.Core.Common;
 using System;
 
 namespace Nikse.SubtitleEdit.Forms.Options
@@ -739,7 +739,7 @@ namespace Nikse.SubtitleEdit.Forms.Options
             // 
             // buttonTranslationAutoSuffix
             // 
-            this.buttonTranslationAutoSuffix.Location = new System.Drawing.Point(670, 420);
+            this.buttonTranslationAutoSuffix.Location = new System.Drawing.Point(670, 439);
             this.buttonTranslationAutoSuffix.Name = "buttonTranslationAutoSuffix";
             this.buttonTranslationAutoSuffix.Size = new System.Drawing.Size(28, 23);
             this.buttonTranslationAutoSuffix.TabIndex = 26;
@@ -765,7 +765,7 @@ namespace Nikse.SubtitleEdit.Forms.Options
             "Every minute",
             "Every 5 minutes",
             "Every 15 minutes"});
-            this.comboBoxTranslationAutoSuffix.Location = new System.Drawing.Point(540, 421);
+            this.comboBoxTranslationAutoSuffix.Location = new System.Drawing.Point(540, 440);
             this.comboBoxTranslationAutoSuffix.MaxLength = 32767;
             this.comboBoxTranslationAutoSuffix.Name = "comboBoxTranslationAutoSuffix";
             this.comboBoxTranslationAutoSuffix.SelectedIndex = -1;
@@ -778,7 +778,7 @@ namespace Nikse.SubtitleEdit.Forms.Options
             // labelTranslationAutoSuffix
             // 
             this.labelTranslationAutoSuffix.AutoSize = true;
-            this.labelTranslationAutoSuffix.Location = new System.Drawing.Point(416, 424);
+            this.labelTranslationAutoSuffix.Location = new System.Drawing.Point(416, 443);
             this.labelTranslationAutoSuffix.Name = "labelTranslationAutoSuffix";
             this.labelTranslationAutoSuffix.Size = new System.Drawing.Size(115, 13);
             this.labelTranslationAutoSuffix.TabIndex = 32;
@@ -819,7 +819,7 @@ namespace Nikse.SubtitleEdit.Forms.Options
             // checkBoxSplitLineAutoBreak
             // 
             this.checkBoxSplitLineAutoBreak.AutoSize = true;
-            this.checkBoxSplitLineAutoBreak.Location = new System.Drawing.Point(421, 325);
+            this.checkBoxSplitLineAutoBreak.Location = new System.Drawing.Point(421, 315);
             this.checkBoxSplitLineAutoBreak.Name = "checkBoxSplitLineAutoBreak";
             this.checkBoxSplitLineAutoBreak.Size = new System.Drawing.Size(180, 17);
             this.checkBoxSplitLineAutoBreak.TabIndex = 22;
@@ -829,7 +829,7 @@ namespace Nikse.SubtitleEdit.Forms.Options
             // checkBoxAutoSave
             // 
             this.checkBoxAutoSave.AutoSize = true;
-            this.checkBoxAutoSave.Location = new System.Drawing.Point(421, 491);
+            this.checkBoxAutoSave.Location = new System.Drawing.Point(421, 498);
             this.checkBoxAutoSave.Name = "checkBoxAutoSave";
             this.checkBoxAutoSave.Size = new System.Drawing.Size(75, 17);
             this.checkBoxAutoSave.TabIndex = 30;
@@ -849,7 +849,7 @@ namespace Nikse.SubtitleEdit.Forms.Options
             this.comboBoxSaveAsFileNameFrom.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.comboBoxSaveAsFileNameFrom.DropDownWidth = 332;
             this.comboBoxSaveAsFileNameFrom.FormattingEnabled = true;
-            this.comboBoxSaveAsFileNameFrom.Location = new System.Drawing.Point(419, 386);
+            this.comboBoxSaveAsFileNameFrom.Location = new System.Drawing.Point(419, 404);
             this.comboBoxSaveAsFileNameFrom.MaxLength = 32767;
             this.comboBoxSaveAsFileNameFrom.Name = "comboBoxSaveAsFileNameFrom";
             this.comboBoxSaveAsFileNameFrom.SelectedIndex = -1;
@@ -862,7 +862,7 @@ namespace Nikse.SubtitleEdit.Forms.Options
             // labelSaveAsFileNameFrom
             // 
             this.labelSaveAsFileNameFrom.AutoSize = true;
-            this.labelSaveAsFileNameFrom.Location = new System.Drawing.Point(416, 370);
+            this.labelSaveAsFileNameFrom.Location = new System.Drawing.Point(416, 388);
             this.labelSaveAsFileNameFrom.Name = "labelSaveAsFileNameFrom";
             this.labelSaveAsFileNameFrom.Size = new System.Drawing.Size(160, 13);
             this.labelSaveAsFileNameFrom.TabIndex = 24;
@@ -1501,7 +1501,7 @@ namespace Nikse.SubtitleEdit.Forms.Options
             "1 month",
             "3 months",
             "6 months"});
-            this.comboBoxAutoBackupDeleteAfter.Location = new System.Drawing.Point(687, 459);
+            this.comboBoxAutoBackupDeleteAfter.Location = new System.Drawing.Point(687, 472);
             this.comboBoxAutoBackupDeleteAfter.MaxLength = 32767;
             this.comboBoxAutoBackupDeleteAfter.Name = "comboBoxAutoBackupDeleteAfter";
             this.comboBoxAutoBackupDeleteAfter.SelectedIndex = -1;
@@ -1514,7 +1514,7 @@ namespace Nikse.SubtitleEdit.Forms.Options
             // labelAutoBackupDeleteAfter
             // 
             this.labelAutoBackupDeleteAfter.AutoSize = true;
-            this.labelAutoBackupDeleteAfter.Location = new System.Drawing.Point(619, 462);
+            this.labelAutoBackupDeleteAfter.Location = new System.Drawing.Point(619, 475);
             this.labelAutoBackupDeleteAfter.Name = "labelAutoBackupDeleteAfter";
             this.labelAutoBackupDeleteAfter.Size = new System.Drawing.Size(65, 13);
             this.labelAutoBackupDeleteAfter.TabIndex = 28;
@@ -1523,7 +1523,7 @@ namespace Nikse.SubtitleEdit.Forms.Options
             // checkBoxCheckForUpdates
             // 
             this.checkBoxCheckForUpdates.AutoSize = true;
-            this.checkBoxCheckForUpdates.Location = new System.Drawing.Point(502, 491);
+            this.checkBoxCheckForUpdates.Location = new System.Drawing.Point(502, 498);
             this.checkBoxCheckForUpdates.Name = "checkBoxCheckForUpdates";
             this.checkBoxCheckForUpdates.Size = new System.Drawing.Size(114, 17);
             this.checkBoxCheckForUpdates.TabIndex = 31;
@@ -1698,7 +1698,7 @@ namespace Nikse.SubtitleEdit.Forms.Options
             "Every minute",
             "Every 5 minutes",
             "Every 15 minutes"});
-            this.comboBoxAutoBackup.Location = new System.Drawing.Point(492, 459);
+            this.comboBoxAutoBackup.Location = new System.Drawing.Point(492, 472);
             this.comboBoxAutoBackup.MaxLength = 32767;
             this.comboBoxAutoBackup.Name = "comboBoxAutoBackup";
             this.comboBoxAutoBackup.SelectedIndex = -1;
@@ -1711,7 +1711,7 @@ namespace Nikse.SubtitleEdit.Forms.Options
             // labelAutoBackup
             // 
             this.labelAutoBackup.AutoSize = true;
-            this.labelAutoBackup.Location = new System.Drawing.Point(418, 462);
+            this.labelAutoBackup.Location = new System.Drawing.Point(418, 475);
             this.labelAutoBackup.Name = "labelAutoBackup";
             this.labelAutoBackup.Size = new System.Drawing.Size(68, 13);
             this.labelAutoBackup.TabIndex = 26;
@@ -1764,7 +1764,7 @@ namespace Nikse.SubtitleEdit.Forms.Options
             "UTF-7",
             "UTF-8",
             "Unicode"});
-            this.comboBoxListViewDoubleClickEvent.Location = new System.Drawing.Point(419, 337);
+            this.comboBoxListViewDoubleClickEvent.Location = new System.Drawing.Point(419, 354);
             this.comboBoxListViewDoubleClickEvent.MaxLength = 32767;
             this.comboBoxListViewDoubleClickEvent.Name = "comboBoxListViewDoubleClickEvent";
             this.comboBoxListViewDoubleClickEvent.SelectedIndex = -1;
@@ -1777,7 +1777,7 @@ namespace Nikse.SubtitleEdit.Forms.Options
             // labelListViewDoubleClickEvent
             // 
             this.labelListViewDoubleClickEvent.AutoSize = true;
-            this.labelListViewDoubleClickEvent.Location = new System.Drawing.Point(416, 321);
+            this.labelListViewDoubleClickEvent.Location = new System.Drawing.Point(416, 338);
             this.labelListViewDoubleClickEvent.Name = "labelListViewDoubleClickEvent";
             this.labelListViewDoubleClickEvent.Size = new System.Drawing.Size(227, 13);
             this.labelListViewDoubleClickEvent.TabIndex = 22;
