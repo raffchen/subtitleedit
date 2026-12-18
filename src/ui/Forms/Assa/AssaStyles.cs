@@ -1,4 +1,5 @@
-﻿using Nikse.SubtitleEdit.Core.Common;
+using Nikse.SubtitleEdit.Core.Assa;
+using Nikse.SubtitleEdit.Core.Common;
 using Nikse.SubtitleEdit.Core.SubtitleFormats;
 using Nikse.SubtitleEdit.Forms.Styles;
 using Nikse.SubtitleEdit.Logic;
@@ -51,6 +52,7 @@ namespace Nikse.SubtitleEdit.Forms.Assa
         private FormWindowState _lastFormWindowState;
         private readonly Main _mainForm;
         private readonly List<AssaAttachmentFont> _fontAttachments;
+        private readonly Dictionary<string, CollectedFont> _collectedFonts;
         private LibMpvDynamic _mpv;
         private string _mpvTextFileName;
 
@@ -106,9 +108,25 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             }
 
             comboBoxFontName.Items.Clear();
+            var fontNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var x in FontHelper.GetAllSupportedFontFamilies())
             {
                 comboBoxFontName.Items.Add(x.Name);
+                fontNames.Add(x.Name);
+            }
+
+            _collectedFonts = new Dictionary<string, CollectedFont>(StringComparer.OrdinalIgnoreCase);
+            foreach (var font in AssaFontFiles.GetFontsFolderFonts(Configuration.FontsDirectory))
+            {
+                if (fontNames.Add(font.Name))
+                {
+                    comboBoxFontName.Items.Add(font.Name);
+                }
+
+                if (!_collectedFonts.ContainsKey(font.Name))
+                {
+                    _collectedFonts.Add(font.Name, font);
+                }
             }
 
             var l = LanguageSettings.Current.SubStationAlphaStyles;
@@ -580,6 +598,38 @@ namespace Nikse.SubtitleEdit.Forms.Assa
                     finally
                     {
                         handle.Free();
+                    }
+                }
+
+                if (font == null && _collectedFonts.TryGetValue(fontName, out var collectedFont))
+                {
+                    try
+                    {
+                        privateFontCollection.AddFontFile(collectedFont.FilePath);
+                        var fontFamily = privateFontCollection.Families.FirstOrDefault(f => f.Name.Equals(fontName, StringComparison.OrdinalIgnoreCase))
+                                         ?? privateFontCollection.Families.FirstOrDefault();
+                        if (fontFamily != null)
+                        {
+                            font = new Font(fontFamily, (float)numericUpDownFontSize.Value * 1.1f, checkBoxFontBold.Checked ? FontStyle.Bold : FontStyle.Regular);
+                            if (checkBoxFontItalic.Checked)
+                            {
+                                font = new Font(fontFamily, (float)numericUpDownFontSize.Value * 1.1f, font.Style | FontStyle.Italic);
+                            }
+
+                            if (checkBoxFontUnderline.Checked)
+                            {
+                                font = new Font(fontFamily, (float)numericUpDownFontSize.Value * 1.1f, font.Style | FontStyle.Underline);
+                            }
+
+                            if (checkBoxStrikeout.Checked)
+                            {
+                                font = new Font(fontFamily, (float)numericUpDownFontSize.Value * 1.1f, font.Style | FontStyle.Strikeout);
+                            }
+                        }
+                    }
+                    catch
+                    {
+                        font = null;
                     }
                 }
 

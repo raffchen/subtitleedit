@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Text;
 using System.Xml.Serialization;
@@ -395,6 +395,12 @@ namespace Nikse.SubtitleEdit.Logic
                 FilesSkippedX = "Files skipped: {0}",
                 RemoveOneAttachment = "Remove one attachment?",
                 RemoveXAttachments = "Remove {0} attachments?",
+                InstalledFonts = "Installed fonts",
+                CollectedFonts = "Collected fonts",
+                CopyToFontsFolder = "Copy to font collector",
+                CopyFontName = "Copy font name",
+                AttachmentsSummary = "{0} fonts \u00b7 {1} graphics \u00b7 {2}",
+                FontFilesCopiedToFolder = "{0} font file(s) copied to {1}",
             };
 
             AssaOverrideTags = new LanguageStructure.AssaOverrideTags

@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 using System.Text;
 using System.Xml;
 
@@ -648,6 +648,24 @@ namespace Nikse.SubtitleEdit.Logic
                     break;
                 case "AssaAttachments/RemoveXAttachments":
                     language.AssaAttachments.RemoveXAttachments = reader.Value;
+                    break;
+                case "AssaAttachments/InstalledFonts":
+                    language.AssaAttachments.InstalledFonts = reader.Value;
+                    break;
+                case "AssaAttachments/CollectedFonts":
+                    language.AssaAttachments.CollectedFonts = reader.Value;
+                    break;
+                case "AssaAttachments/CopyToFontsFolder":
+                    language.AssaAttachments.CopyToFontsFolder = reader.Value;
+                    break;
+                case "AssaAttachments/CopyFontName":
+                    language.AssaAttachments.CopyFontName = reader.Value;
+                    break;
+                case "AssaAttachments/AttachmentsSummary":
+                    language.AssaAttachments.AttachmentsSummary = reader.Value;
+                    break;
+                case "AssaAttachments/FontFilesCopiedToFolder":
+                    language.AssaAttachments.FontFilesCopiedToFolder = reader.Value;
                     break;
                 case "AssaOverrideTags/ApplyCustomTags":
                     language.AssaOverrideTags.ApplyCustomTags = reader.Value;

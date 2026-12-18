@@ -1,4 +1,4 @@
-﻿namespace Nikse.SubtitleEdit.Forms
+namespace Nikse.SubtitleEdit.Forms
 {
     sealed partial class ChooseFontName
     {
@@ -38,6 +38,13 @@
             this.labelPreview2 = new System.Windows.Forms.Label();
             this.labelPreview1 = new System.Windows.Forms.Label();
             this.listBox1 = new System.Windows.Forms.ListBox();
+            this.tabControlFonts = new System.Windows.Forms.TabControl();
+            this.tabPageInstalled = new System.Windows.Forms.TabPage();
+            this.tabPageCollected = new System.Windows.Forms.TabPage();
+            this.listBoxCollected = new System.Windows.Forms.ListBox();
+            this.tabControlFonts.SuspendLayout();
+            this.tabPageInstalled.SuspendLayout();
+            this.tabPageCollected.SuspendLayout();
             this.groupBoxPreview.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -137,21 +144,65 @@
             // 
             // listBox1
             // 
-            this.listBox1.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
+            this.listBox1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.listBox1.FormattingEnabled = true;
-            this.listBox1.Location = new System.Drawing.Point(17, 42);
+            this.listBox1.Location = new System.Drawing.Point(0, 0);
             this.listBox1.Name = "listBox1";
-            this.listBox1.Size = new System.Drawing.Size(309, 225);
-            this.listBox1.TabIndex = 61;
+            this.listBox1.Size = new System.Drawing.Size(306, 199);
+            this.listBox1.TabIndex = 0;
             this.listBox1.SelectedIndexChanged += new System.EventHandler(this.listView1_SelectedIndexChanged);
+            // 
+            // tabControlFonts
+            // 
+            this.tabControlFonts.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.tabControlFonts.Controls.Add(this.tabPageInstalled);
+            this.tabControlFonts.Controls.Add(this.tabPageCollected);
+            this.tabControlFonts.Location = new System.Drawing.Point(12, 42);
+            this.tabControlFonts.Name = "tabControlFonts";
+            this.tabControlFonts.SelectedIndex = 0;
+            this.tabControlFonts.Size = new System.Drawing.Size(314, 225);
+            this.tabControlFonts.TabIndex = 61;
+            this.tabControlFonts.SelectedIndexChanged += new System.EventHandler(this.tabControlFonts_SelectedIndexChanged);
+            // 
+            // tabPageInstalled
+            // 
+            this.tabPageInstalled.Controls.Add(this.listBox1);
+            this.tabPageInstalled.Location = new System.Drawing.Point(4, 22);
+            this.tabPageInstalled.Name = "tabPageInstalled";
+            this.tabPageInstalled.Padding = new System.Windows.Forms.Padding(3);
+            this.tabPageInstalled.Size = new System.Drawing.Size(306, 199);
+            this.tabPageInstalled.TabIndex = 0;
+            this.tabPageInstalled.Text = "Installed fonts";
+            this.tabPageInstalled.UseVisualStyleBackColor = true;
+            // 
+            // tabPageCollected
+            // 
+            this.tabPageCollected.Controls.Add(this.listBoxCollected);
+            this.tabPageCollected.Location = new System.Drawing.Point(4, 22);
+            this.tabPageCollected.Name = "tabPageCollected";
+            this.tabPageCollected.Padding = new System.Windows.Forms.Padding(3);
+            this.tabPageCollected.Size = new System.Drawing.Size(306, 199);
+            this.tabPageCollected.TabIndex = 1;
+            this.tabPageCollected.Text = "Collected fonts";
+            this.tabPageCollected.UseVisualStyleBackColor = true;
+            // 
+            // listBoxCollected
+            // 
+            this.listBoxCollected.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.listBoxCollected.FormattingEnabled = true;
+            this.listBoxCollected.Location = new System.Drawing.Point(3, 3);
+            this.listBoxCollected.Name = "listBoxCollected";
+            this.listBoxCollected.Size = new System.Drawing.Size(300, 193);
+            this.listBoxCollected.TabIndex = 0;
+            this.listBoxCollected.SelectedIndexChanged += new System.EventHandler(this.listBoxCollected_SelectedIndexChanged);
             // 
             // ChooseFontName
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(338, 444);
-            this.Controls.Add(this.listBox1);
+            this.Controls.Add(this.tabControlFonts);
             this.Controls.Add(this.groupBoxPreview);
             this.Controls.Add(this.buttonCancel);
             this.Controls.Add(this.buttonOK);
@@ -168,6 +219,9 @@
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             this.Text = "ChooseFontName";
             this.KeyDown += new System.Windows.Forms.KeyEventHandler(this.ChooseFontName_KeyDown);
+            this.tabControlFonts.ResumeLayout(false);
+            this.tabPageInstalled.ResumeLayout(false);
+            this.tabPageCollected.ResumeLayout(false);
             this.groupBoxPreview.ResumeLayout(false);
             this.groupBoxPreview.PerformLayout();
             this.ResumeLayout(false);
@@ -185,5 +239,9 @@
         private System.Windows.Forms.Label labelPreview2;
         private System.Windows.Forms.Label labelPreview1;
         private System.Windows.Forms.ListBox listBox1;
+        private System.Windows.Forms.TabControl tabControlFonts;
+        private System.Windows.Forms.TabPage tabPageInstalled;
+        private System.Windows.Forms.TabPage tabPageCollected;
+        private System.Windows.Forms.ListBox listBoxCollected;
     }
 }

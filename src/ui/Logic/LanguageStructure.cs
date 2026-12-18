@@ -1,4 +1,4 @@
-﻿namespace Nikse.SubtitleEdit.Logic
+namespace Nikse.SubtitleEdit.Logic
 {
     // The language classes are built for easy xml-serialization (makes save/load code simple)
     public static class LanguageStructure
@@ -242,6 +242,12 @@
             public string FilesSkippedX { get; set; }
             public string RemoveOneAttachment { get; set; }
             public string RemoveXAttachments { get; set; }
+            public string InstalledFonts { get; set; }
+            public string CollectedFonts { get; set; }
+            public string CopyToFontsFolder { get; set; }
+            public string CopyFontName { get; set; }
+            public string AttachmentsSummary { get; set; }
+            public string FontFilesCopiedToFolder { get; set; }
         }
 
         public class AssaOverrideTags

@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Language Name="English">
   <General>
     <Title>Subtitle Edit</Title>
@@ -236,6 +236,12 @@ Note: Do check free disk space.</WaveFileMalformed>
     <FilesSkippedX>Files skipped: {0}</FilesSkippedX>
     <RemoveOneAttachment>Remove one attachment?</RemoveOneAttachment>
     <RemoveXAttachments>Remove {0} attachments?</RemoveXAttachments>
+    <InstalledFonts>Installed fonts</InstalledFonts>
+    <CollectedFonts>Collected fonts</CollectedFonts>
+    <CopyToFontsFolder>Copy to font collector</CopyToFontsFolder>
+    <CopyFontName>Copy font name</CopyFontName>
+    <AttachmentsSummary>{0} fonts · {1} graphics · {2}</AttachmentsSummary>
+    <FontFilesCopiedToFolder>{0} font file(s) copied to {1}</FontFilesCopiedToFolder>
   </AssaAttachments>
   <AssaOverrideTags>
     <ApplyCustomTags>Apply custom override tags</ApplyCustomTags>

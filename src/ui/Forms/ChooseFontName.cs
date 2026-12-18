@@ -1,8 +1,11 @@
-﻿using Nikse.SubtitleEdit.Core.Common;
+using Nikse.SubtitleEdit.Core.Assa;
+using Nikse.SubtitleEdit.Core.Common;
 using Nikse.SubtitleEdit.Logic;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Drawing.Text;
+using System.Linq;
 using System.Windows.Forms;
 
 namespace Nikse.SubtitleEdit.Forms
@@ -11,6 +14,9 @@ namespace Nikse.SubtitleEdit.Forms
     {
         public string FontName { get; set; }
         private readonly List<string> _fontNames;
+        private readonly List<string> _collectedFontNames;
+        private readonly List<CollectedFont> _collectedFonts;
+        private PrivateFontCollection _previewFontCollection;
 
         public ChooseFontName()
         {
@@ -26,6 +32,8 @@ namespace Nikse.SubtitleEdit.Forms
             groupBoxPreview.Text = LanguageSettings.Current.General.Preview;
             buttonOK.Text = LanguageSettings.Current.General.Ok;
             buttonCancel.Text = LanguageSettings.Current.General.Cancel;
+            tabPageInstalled.Text = LanguageSettings.Current.AssaAttachments.InstalledFonts;
+            tabPageCollected.Text = LanguageSettings.Current.AssaAttachments.CollectedFonts;
             UiUtil.FixLargeFonts(this, buttonOK);
 
             buttonOK.Enabled = false;
@@ -39,6 +47,20 @@ namespace Nikse.SubtitleEdit.Forms
                     _fontNames.Add(fontFamily.Name);
                 }
             }
+
+            _collectedFonts = AssaFontFiles.GetFontsFolderFonts(Configuration.FontsDirectory);
+            _collectedFontNames = _collectedFonts.Select(f => f.Name).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            listBoxCollected.Items.Clear();
+            foreach (var fontName in _collectedFontNames)
+            {
+                listBoxCollected.Items.Add(fontName);
+            }
+
+            if (listBoxCollected.Items.Count == 0)
+            {
+                tabPageCollected.Text = LanguageSettings.Current.AssaAttachments.CollectedFonts + " (0)";
+            }
+
             labelPreview1.Text = string.Empty;
             labelPreview2.Text = string.Empty;
             labelPreview3.Text = string.Empty;
@@ -46,35 +68,131 @@ namespace Nikse.SubtitleEdit.Forms
 
         private void listView1_SelectedIndexChanged(object sender, EventArgs e)
         {
+            UpdateSelectedFont();
+        }
+
+        private void listBoxCollected_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            UpdateSelectedFont();
+        }
+
+        private void tabControlFonts_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (tabControlFonts.SelectedTab == tabPageInstalled)
+            {
+                listBoxCollected.ClearSelected();
+            }
+            else if (tabControlFonts.SelectedTab == tabPageCollected)
+            {
+                listBox1.ClearSelected();
+            }
+
+            UpdateSelectedFont();
+        }
+
+        private void UpdateSelectedFont()
+        {
+            if (tabControlFonts.SelectedTab == tabPageCollected)
+            {
+                if (listBoxCollected.SelectedItem == null)
+                {
+                    buttonOK.Enabled = false;
+                    return;
+                }
+
+                FontName = listBoxCollected.SelectedItem.ToString();
+                var collected = _collectedFonts.FirstOrDefault(f => f.Name.Equals(FontName, StringComparison.OrdinalIgnoreCase));
+                buttonOK.Enabled = true;
+                RenderPreview(FontName, collected?.FilePath);
+                return;
+            }
+
             if (listBox1.SelectedItems.Count == 0)
             {
+                buttonOK.Enabled = false;
                 return;
             }
 
             buttonOK.Enabled = true;
             FontName = listBox1.Items[listBox1.SelectedIndex].ToString();
-            labelPreview1.Text = FontName;
-            labelPreview2.Text = FontName;
-            labelPreview3.Text = FontName;
+            RenderPreview(FontName, null);
+        }
+
+        private void RenderPreview(string fontName, string fontFile)
+        {
+            labelPreview1.Text = fontName;
+            labelPreview2.Text = fontName;
+            labelPreview3.Text = fontName;
+
+            _previewFontCollection?.Dispose();
+            _previewFontCollection = null;
+            FontFamily family = null;
+
+            if (!string.IsNullOrEmpty(fontFile))
+            {
+                try
+                {
+                    var collection = new PrivateFontCollection();
+                    collection.AddFontFile(fontFile);
+                    family = collection.Families.FirstOrDefault(f => f.Name.Equals(fontName, StringComparison.OrdinalIgnoreCase))
+                             ?? collection.Families.FirstOrDefault();
+                    if (family != null)
+                    {
+                        _previewFontCollection = collection;
+                    }
+                    else
+                    {
+                        collection.Dispose();
+                    }
+                }
+                catch
+                {
+                    family = null;
+                }
+            }
+            else
+            {
+                try
+                {
+                    family = new FontFamily(fontName);
+                }
+                catch
+                {
+                    family = null;
+                }
+            }
+
+            if (family == null)
+            {
+                return;
+            }
+
             try
             {
-                labelPreview1.Font = new Font(new FontFamily(FontName), labelPreview1.Font.Size);
-                labelPreview2.Font = new Font(new FontFamily(FontName), labelPreview2.Font.Size);
-                labelPreview3.Font = new Font(new FontFamily(FontName), labelPreview3.Font.Size);
+                labelPreview1.Font = new Font(family, labelPreview1.Font.Size);
+                labelPreview2.Font = new Font(family, labelPreview2.Font.Size);
+                labelPreview3.Font = new Font(family, labelPreview3.Font.Size);
             }
             catch
             {
                 try
                 {
-                    labelPreview1.Font = new Font(new FontFamily(FontName), labelPreview1.Font.Size, FontStyle.Bold);
-                    labelPreview2.Font = new Font(new FontFamily(FontName), labelPreview2.Font.Size, FontStyle.Bold);
-                    labelPreview3.Font = new Font(new FontFamily(FontName), labelPreview3.Font.Size, FontStyle.Bold);
+                    labelPreview1.Font = new Font(family, labelPreview1.Font.Size, FontStyle.Bold);
+                    labelPreview2.Font = new Font(family, labelPreview2.Font.Size, FontStyle.Bold);
+                    labelPreview3.Font = new Font(family, labelPreview3.Font.Size, FontStyle.Bold);
                 }
                 catch
                 {
-                    labelPreview1.Font = new Font(new FontFamily(FontName), labelPreview1.Font.Size, FontStyle.Italic);
-                    labelPreview2.Font = new Font(new FontFamily(FontName), labelPreview2.Font.Size, FontStyle.Italic);
-                    labelPreview3.Font = new Font(new FontFamily(FontName), labelPreview3.Font.Size, FontStyle.Italic);
+                    try
+                    {
+                        labelPreview1.Font = new Font(family, labelPreview1.Font.Size, FontStyle.Italic);
+                        labelPreview2.Font = new Font(family, labelPreview2.Font.Size, FontStyle.Italic);
+                        labelPreview3.Font = new Font(family, labelPreview3.Font.Size, FontStyle.Italic);
+                    }
+                    catch
+                    {
+                        // ignore - keep default preview font
+                    }
                 }
             }
         }
@@ -91,19 +209,33 @@ namespace Nikse.SubtitleEdit.Forms
                 return;
             }
 
+            var searchText = textBoxSearch.Text;
             listBox1.BeginUpdate();
             listBox1.Items.Clear();
             foreach (var fn in _fontNames)
             {
-                if (textBoxSearch.Text.Length < 1 ||
-                    fn.Contains(textBoxSearch.Text, StringComparison.OrdinalIgnoreCase))
+                if (searchText.Length < 1 ||
+                    fn.Contains(searchText, StringComparison.OrdinalIgnoreCase))
                 {
                     listBox1.Items.Add(fn);
                 }
             }
             listBox1.EndUpdate();
-            buttonSearchClear.Enabled = textBoxSearch.Text.Length > 0;
-            listView1_SelectedIndexChanged(null, null);
+
+            listBoxCollected.BeginUpdate();
+            listBoxCollected.Items.Clear();
+            foreach (var fn in _collectedFontNames)
+            {
+                if (searchText.Length < 1 ||
+                    fn.Contains(searchText, StringComparison.OrdinalIgnoreCase))
+                {
+                    listBoxCollected.Items.Add(fn);
+                }
+            }
+            listBoxCollected.EndUpdate();
+
+            buttonSearchClear.Enabled = searchText.Length > 0;
+            UpdateSelectedFont();
         }
 
         private void buttonSearchClear_Click(object sender, EventArgs e)
@@ -117,6 +249,13 @@ namespace Nikse.SubtitleEdit.Forms
             {
                 DialogResult = DialogResult.Cancel;
             }
+        }
+
+        protected override void OnFormClosed(FormClosedEventArgs e)
+        {
+            _previewFontCollection?.Dispose();
+            _previewFontCollection = null;
+            base.OnFormClosed(e);
         }
     }
 }
