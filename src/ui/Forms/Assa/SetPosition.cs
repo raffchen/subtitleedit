@@ -1,4 +1,5 @@
-﻿using Nikse.SubtitleEdit.Core.Common;
+using Nikse.SubtitleEdit.Core.Assa;
+using Nikse.SubtitleEdit.Core.Common;
 using Nikse.SubtitleEdit.Core.SubtitleFormats;
 using Nikse.SubtitleEdit.Forms.Options;
 using Nikse.SubtitleEdit.Logic;
@@ -224,22 +225,16 @@ namespace Nikse.SubtitleEdit.Forms.Assa
 
         private void ApplyOverrideTags(Subtitle subtitle)
         {
-            var styleToApply = $"{{\\pos({_x},{_y})}}";
-            if (_playResScaleOn)
-            {
-                styleToApply = $"{{\\pos({_xScaled},{_yScaled})}}";
-            }
-
+            var tags = _playResScaleOn ? $"\\pos({_xScaled},{_yScaled})" : $"\\pos({_x},{_y})";
             var advancedVisible = panelAdvanced.Visible;
             if (advancedVisible)
             {
-                styleToApply = AddAdvancedTags(styleToApply);
+                tags = AddAdvancedTags(tags);
             }
-
 
             if (radioButtonClipboard.Checked)
             {
-                Clipboard.SetText(styleToApply);
+                Clipboard.SetText("{" + tags + "}");
                 return;
             }
 
@@ -254,29 +249,13 @@ namespace Nikse.SubtitleEdit.Forms.Assa
                 }
 
                 var p = UpdatedSubtitle.Paragraphs[i];
-
-                RemoveOldPosTags(p);
-
                 if (advancedVisible)
                 {
-                    RemoveAdvancedTags(p);
+                    p.Text = AssaPositionTags.RemoveTagsOutsideTransforms(p.Text, "frx", "fry", "frz", "fax", "fay");
                 }
 
-                if (p.Text.StartsWith("{\\", StringComparison.Ordinal) && styleToApply.EndsWith('}'))
-                {
-                    p.Text = styleToApply.TrimEnd('}') + p.Text.Remove(0, 1);
-                }
-                else
-                {
-                    p.Text = styleToApply + p.Text;
-                }
+                p.Text = AssaPositionTags.ApplyPositionTags(p.Text, tags, advancedVisible);
             }
-        }
-
-        private static void RemoveOldPosTags(Paragraph p)
-        {
-            p.Text = Regex.Replace(p.Text, @"{\\pos\([\d,\.-]*\)}", string.Empty);
-            p.Text = Regex.Replace(p.Text, @"\\pos\([\d,\.-]*\)", string.Empty);
         }
 
         private int[] GetIndices()
@@ -364,13 +343,11 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             var format = new AdvancedSubStationAlpha();
             var subtitle = new Subtitle();
             var indices = GetIndices();
-            var styleToApply = _playResScaleOn ? $"{{\\pos({_tempXScaled},{_tempYScaled})}}" : $"{{\\pos({_x},{_y})}}";
+            var tags = _playResScaleOn ? $"\\pos({_tempXScaled},{_tempYScaled})" : $"\\pos({_x},{_y})";
 
             var p = indices.Length > 0 ?
                 new Paragraph(_subtitleWithNewHeader.Paragraphs[indices[0]]) :
                 new Paragraph(Configuration.Settings.General.PreviewAssaText, 0, 1000);
-
-            RemoveOldPosTags(p);
 
             // remove fade tags 
             p.Text = Regex.Replace(p.Text, @"{\\fad\([\d\.,]*\)}", string.Empty);
@@ -378,13 +355,14 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             p.Text = Regex.Replace(p.Text, @"{\\fade\([\d\.,]*\)}", string.Empty);
             p.Text = Regex.Replace(p.Text, @"\\fade\([\d\.,]*\)", string.Empty);
 
-            if (panelAdvanced.Visible)
+            var advancedVisible = panelAdvanced.Visible;
+            if (advancedVisible)
             {
-                RemoveAdvancedTags(p);
-                styleToApply = AddAdvancedTags(styleToApply);
+                p.Text = AssaPositionTags.RemoveTagsOutsideTransforms(p.Text, "frx", "fry", "frz", "fax", "fay");
+                tags = AddAdvancedTags(tags);
             }
 
-            p.Text = styleToApply + p.Text;
+            p.Text = AssaPositionTags.ApplyPositionTags(p.Text, tags, advancedVisible);
             subtitle.Paragraphs.Add(p);
 
             subtitle.Header = _subtitleWithNewHeader.Header ?? AdvancedSubStationAlpha.DefaultHeader;
@@ -406,59 +384,34 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             }
         }
 
-        private string AddAdvancedTags(string styleToApply)
+        private string AddAdvancedTags(string tags)
         {
             if (numericUpDownRotateX.Value != 0)
             {
-                styleToApply += $"{{\\frx{numericUpDownRotateX.Value.ToString(CultureInfo.InvariantCulture)}}}";
+                tags += $"\\frx{numericUpDownRotateX.Value.ToString(CultureInfo.InvariantCulture)}";
             }
 
             if (numericUpDownRotateY.Value != 0)
             {
-                styleToApply += $"{{\\fry{numericUpDownRotateY.Value.ToString(CultureInfo.InvariantCulture)}}}";
+                tags += $"\\fry{numericUpDownRotateY.Value.ToString(CultureInfo.InvariantCulture)}";
             }
 
             if (numericUpDownRotateZ.Value != 0)
             {
-                styleToApply += $"{{\\frz{numericUpDownRotateZ.Value.ToString(CultureInfo.InvariantCulture)}}}";
+                tags += $"\\frz{numericUpDownRotateZ.Value.ToString(CultureInfo.InvariantCulture)}";
             }
 
             if (numericUpDownDistortX.Value != 0)
             {
-                styleToApply += $"{{\\fax{numericUpDownDistortX.Value.ToString(CultureInfo.InvariantCulture)}}}";
+                tags += $"\\fax{numericUpDownDistortX.Value.ToString(CultureInfo.InvariantCulture)}";
             }
 
             if (numericUpDownDistortY.Value != 0)
             {
-                styleToApply += $"{{\\fay{numericUpDownDistortY.Value.ToString(CultureInfo.InvariantCulture)}}}";
+                tags += $"\\fay{numericUpDownDistortY.Value.ToString(CultureInfo.InvariantCulture)}";
             }
 
-            styleToApply = styleToApply.Replace("}{", string.Empty);
-
-            return styleToApply;
-        }
-
-        private static void RemoveAdvancedTags(Paragraph p)
-        {
-            p.Text = Regex.Replace(p.Text, @"{\\frx[\d+\.-]*}", string.Empty);
-            p.Text = Regex.Replace(p.Text, @"\\frx[\d+\.-]*\\", "\\");
-            p.Text = Regex.Replace(p.Text, @"\\frx[\d+\.-]*}", "}");
-
-            p.Text = Regex.Replace(p.Text, @"{\\fry[\d+\.-]*}", string.Empty);
-            p.Text = Regex.Replace(p.Text, @"\\fry[\d+\.-]*\\", "\\");
-            p.Text = Regex.Replace(p.Text, @"\\fry[\d+\.-]*}", "}");
-
-            p.Text = Regex.Replace(p.Text, @"{\\frz[\d+\.-]*}", string.Empty);
-            p.Text = Regex.Replace(p.Text, @"\\frz[\d+\.-]*\\", "\\");
-            p.Text = Regex.Replace(p.Text, @"\\frz[\d+\.-]*}", "}");
-
-            p.Text = Regex.Replace(p.Text, @"{\\fax[\d+\.-]*}", string.Empty);
-            p.Text = Regex.Replace(p.Text, @"\\fax[\d+\.-]*\\", "\\");
-            p.Text = Regex.Replace(p.Text, @"\\fax[\d+\.-]*}", "}");
-
-            p.Text = Regex.Replace(p.Text, @"{\\fay[\d+\.-]*}", string.Empty);
-            p.Text = Regex.Replace(p.Text, @"\\fay[\d+\.-]*\\", "\\");
-            p.Text = Regex.Replace(p.Text, @"\\fay[\d+\.-]*}", "}");
+            return tags;
         }
 
         private void ApplyCustomStyles_FormClosing(object sender, FormClosingEventArgs e)
@@ -528,16 +481,10 @@ namespace Nikse.SubtitleEdit.Forms.Assa
                 var dialogResult = MessageBox.Show(LanguageSettings.Current.AssaSetPosition.ResolutionMissing, "Subtitle Edit", MessageBoxButtons.YesNoCancel);
                 if (dialogResult == DialogResult.OK || dialogResult == DialogResult.Yes)
                 {
-                    if (string.IsNullOrEmpty(_subtitleWithNewHeader.Header))
-                    {
-                        _subtitleWithNewHeader.Header = AdvancedSubStationAlpha.DefaultHeader;
-                    }
-
-                    _subtitleWithNewHeader.Header = AdvancedSubStationAlpha.AddTagToHeader("PlayResX", "PlayResX: " + _videoInfo.Width.ToString(CultureInfo.InvariantCulture), "[Script Info]", _subtitleWithNewHeader.Header);
-                    _subtitleWithNewHeader.Header = AdvancedSubStationAlpha.AddTagToHeader("PlayResY", "PlayResY: " + _videoInfo.Height.ToString(CultureInfo.InvariantCulture), "[Script Info]", _subtitleWithNewHeader.Header);
-
-                    _originalPlayResX = _videoInfo.Width;
-                    _originalPlayResY = _videoInfo.Height;
+                    var playRes = AssaPositionTags.EnsurePlayRes(_subtitleWithNewHeader.Header, _videoInfo.Width, _videoInfo.Height);
+                    _subtitleWithNewHeader.Header = playRes.Header;
+                    _originalPlayResX = playRes.PlayResX;
+                    _originalPlayResY = playRes.PlayResY;
                 }
             }
 
@@ -630,24 +577,15 @@ namespace Nikse.SubtitleEdit.Forms.Assa
                 }
             }
 
-            match = Regex.Match(p.Text, @"\\frz[\d\.-]*");
-            if (match.Success)
+            var style = AdvancedSubStationAlpha.GetSsaStyle(p.Extra, _subtitleWithNewHeader.Header);
+            var styleAngle = style != null ? style.Angle : 0;
+            try
             {
-                var arr = match.Value.Split('z', '\\', '}');
-                if (arr.Length > 2)
-                {
-                    if (decimal.TryParse(arr[2], NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var x))
-                    {
-                        try
-                        {
-                            numericUpDownRotateZ.Value = x;
-                        }
-                        catch
-                        {
-                            // ignore
-                        }
-                    }
-                }
+                numericUpDownRotateZ.Value = AssaPositionTags.ReadRotation(p.Text, styleAngle);
+            }
+            catch
+            {
+                // value outside spinner range - ignore
             }
 
             match = Regex.Match(p.Text, @"\\fax[\d\.-]*");
@@ -703,7 +641,8 @@ namespace Nikse.SubtitleEdit.Forms.Assa
 
             var p = _subtitleWithNewHeader.Paragraphs[indices[0]];
             var style = AdvancedSubStationAlpha.GetSsaStyle(p.Extra, _subtitleWithNewHeader.Header);
-            labelStyleAlignment.Text = string.Format(LanguageSettings.Current.AssaSetPosition.StyleAlignmentX, "{\\an" + style.Alignment + "} (" + p.Extra + ")");
+            var alignment = AssaPositionTags.ResolveAlignment(style != null ? style.Alignment : null, p.Text);
+            labelStyleAlignment.Text = string.Format(LanguageSettings.Current.AssaSetPosition.StyleAlignmentX, "{\\an" + alignment + "} (" + p.Extra + ")");
         }
 
         private void pictureBoxPreview_Click(object sender, EventArgs e)
