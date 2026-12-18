@@ -1,4 +1,4 @@
-namespace Nikse.SubtitleEdit.Forms.Assa
+﻿namespace Nikse.SubtitleEdit.Forms.Assa
 {
     sealed partial class AssaApplyAdvancedEffect
     {
@@ -147,16 +147,16 @@ namespace Nikse.SubtitleEdit.Forms.Assa
             // panelSettings
             // 
             this.panelSettings.AutoScroll = true;
-            this.panelSettings.Location = new System.Drawing.Point(12, 82);
+            this.panelSettings.Location = new System.Drawing.Point(12, 92);
             this.panelSettings.Name = "panelSettings";
-            this.panelSettings.Size = new System.Drawing.Size(682, 118);
+            this.panelSettings.Size = new System.Drawing.Size(682, 108);
             this.panelSettings.TabIndex = 2;
             // 
             // labelEffectDescription
             // 
             this.labelEffectDescription.Location = new System.Drawing.Point(12, 43);
             this.labelEffectDescription.Name = "labelEffectDescription";
-            this.labelEffectDescription.Size = new System.Drawing.Size(680, 36);
+            this.labelEffectDescription.Size = new System.Drawing.Size(680, 47);
             this.labelEffectDescription.TabIndex = 1;
             this.labelEffectDescription.Text = "Effect description";
             // 
