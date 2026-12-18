@@ -142,6 +142,7 @@ namespace Nikse.SubtitleEdit.Forms.AudioToText
             progressBar1.Value = 100;
             labelTime.Text = string.Empty;
             PostFix(postProcessor);
+            TaskDoneBeep.Play();
 
             DialogResult = DialogResult.OK;
         }

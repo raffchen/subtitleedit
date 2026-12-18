@@ -563,6 +563,7 @@ namespace Nikse.SubtitleEdit.Forms.AudioToText
             }
 
             timer1.Stop();
+            TaskDoneBeep.Play();
 
             DialogResult = DialogResult.OK;
         }
@@ -1409,7 +1410,15 @@ namespace Nikse.SubtitleEdit.Forms.AudioToText
 
             var w = WhisperHelper.GetWhisperPathAndFileName();
             var m = WhisperHelper.GetWhisperModelForCmdLine(model);
-            var parameters = $"--language {language} --model \"{m}\" {outputSrt}{translateToEnglish}{Configuration.Settings.Tools.WhisperExtraSettings} \"{waveFileName}\"{postParams}";
+            var extraSettings = Configuration.Settings.Tools.WhisperExtraSettings;
+            if (Configuration.Settings.Tools.WhisperChoice == WhisperChoice.PurfviewFasterWhisperXxl &&
+                !extraSettings.Contains("--beep_off", StringComparison.Ordinal))
+            {
+                // Faster-Whisper-XXL plays its own (non-adjustable) beep when done - Subtitle Edit has its own beep instead
+                extraSettings = (extraSettings + " --beep_off").Trim();
+            }
+
+            var parameters = $"--language {language} --model \"{m}\" {outputSrt}{translateToEnglish}{extraSettings} \"{waveFileName}\"{postParams}";
 
             SeLogger.WhisperInfo($"{w} {parameters}");
 

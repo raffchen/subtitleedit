@@ -3051,6 +3051,9 @@
             public string BDOpensInOcr { get; set; }
             public string BDOpensInEdit { get; set; }
             public string ShortcutsAllowSingleLetterOrNumberInTextBox { get; set; }
+            public string Sounds { get; set; }
+            public string BeepOnTaskDone { get; set; }
+            public string BeepVolume { get; set; }
             public string ShortcutCustomToggle { get; set; }
             public string UpdateFileTypeAssociations { get; set; }
             public string FileTypeAssociationsUpdated { get; set; }

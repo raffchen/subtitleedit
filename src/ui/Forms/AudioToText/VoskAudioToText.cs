@@ -160,6 +160,7 @@ namespace Nikse.SubtitleEdit.Forms.AudioToText
                 ParagraphMaxChars = Configuration.Settings.General.SubtitleLineMaximumLength * 2,
             };
             TranscribedSubtitle = postProcessor.Fix(AudioToTextPostProcessor.Engine.Vosk, transcript, checkBoxUsePostProcessing.Checked, true, true, true, true, false);
+            TaskDoneBeep.Play();
             DialogResult = DialogResult.OK;
         }
 

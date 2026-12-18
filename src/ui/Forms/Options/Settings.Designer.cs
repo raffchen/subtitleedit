@@ -276,6 +276,11 @@ namespace Nikse.SubtitleEdit.Forms.Options
             this.checkBoxWaveformShowGrid = new System.Windows.Forms.CheckBox();
             this.panelTools = new System.Windows.Forms.Panel();
             this.groupBoxToolsMisc = new System.Windows.Forms.GroupBox();
+            this.groupBoxSounds = new System.Windows.Forms.GroupBox();
+            this.checkBoxBeepOnTaskDone = new System.Windows.Forms.CheckBox();
+            this.labelBeepVolume = new System.Windows.Forms.Label();
+            this.numericUpDownBeepVolume = new Nikse.SubtitleEdit.Controls.NikseUpDown();
+            this.buttonPreviewBeep = new System.Windows.Forms.Button();
             this.comboBoxCustomToggleEnd = new Nikse.SubtitleEdit.Controls.NikseComboBox();
             this.comboBoxCustomToggleStart = new Nikse.SubtitleEdit.Controls.NikseComboBox();
             this.labelShortcutCustomToggle = new System.Windows.Forms.Label();
@@ -536,6 +541,7 @@ namespace Nikse.SubtitleEdit.Forms.Options
             this.groupBoxWaveformAppearence.SuspendLayout();
             this.panelTools.SuspendLayout();
             this.groupBoxToolsMisc.SuspendLayout();
+            this.groupBoxSounds.SuspendLayout();
             this.groupBoxToolsAutoBr.SuspendLayout();
             this.groupBoxSpellCheck.SuspendLayout();
             this.groupBoxFixCommonErrors.SuspendLayout();
@@ -4205,6 +4211,7 @@ namespace Nikse.SubtitleEdit.Forms.Options
             // 
             // panelTools
             // 
+            this.panelTools.Controls.Add(this.groupBoxSounds);
             this.panelTools.Controls.Add(this.groupBoxToolsMisc);
             this.panelTools.Controls.Add(this.groupBoxToolsAutoBr);
             this.panelTools.Controls.Add(this.groupBoxSpellCheck);
@@ -4339,6 +4346,86 @@ namespace Nikse.SubtitleEdit.Forms.Options
             this.labelBDOpensIn.Size = new System.Drawing.Size(146, 13);
             this.labelBDOpensIn.TabIndex = 0;
             this.labelBDOpensIn.Text = "Blu-ray sup/bdn-xml opens in";
+            // 
+            // groupBoxSounds
+            // 
+            this.groupBoxSounds.Controls.Add(this.buttonPreviewBeep);
+            this.groupBoxSounds.Controls.Add(this.numericUpDownBeepVolume);
+            this.groupBoxSounds.Controls.Add(this.labelBeepVolume);
+            this.groupBoxSounds.Controls.Add(this.checkBoxBeepOnTaskDone);
+            this.groupBoxSounds.Location = new System.Drawing.Point(415, 295);
+            this.groupBoxSounds.Name = "groupBoxSounds";
+            this.groupBoxSounds.Size = new System.Drawing.Size(434, 78);
+            this.groupBoxSounds.TabIndex = 8;
+            this.groupBoxSounds.TabStop = false;
+            this.groupBoxSounds.Text = "Sounds";
+            // 
+            // checkBoxBeepOnTaskDone
+            // 
+            this.checkBoxBeepOnTaskDone.AutoSize = true;
+            this.checkBoxBeepOnTaskDone.Location = new System.Drawing.Point(9, 22);
+            this.checkBoxBeepOnTaskDone.Name = "checkBoxBeepOnTaskDone";
+            this.checkBoxBeepOnTaskDone.Size = new System.Drawing.Size(175, 17);
+            this.checkBoxBeepOnTaskDone.TabIndex = 0;
+            this.checkBoxBeepOnTaskDone.Text = "Beep when a task is done";
+            this.checkBoxBeepOnTaskDone.UseVisualStyleBackColor = true;
+            this.checkBoxBeepOnTaskDone.CheckedChanged += new System.EventHandler(this.checkBoxBeepOnTaskDone_CheckedChanged);
+            // 
+            // labelBeepVolume
+            // 
+            this.labelBeepVolume.AutoSize = true;
+            this.labelBeepVolume.Location = new System.Drawing.Point(6, 49);
+            this.labelBeepVolume.Name = "labelBeepVolume";
+            this.labelBeepVolume.Size = new System.Drawing.Size(67, 13);
+            this.labelBeepVolume.TabIndex = 1;
+            this.labelBeepVolume.Text = "Beep volume";
+            // 
+            // numericUpDownBeepVolume
+            // 
+            this.numericUpDownBeepVolume.BackColor = System.Drawing.SystemColors.Window;
+            this.numericUpDownBeepVolume.BackColorDisabled = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(240)))), ((int)(((byte)(240)))));
+            this.numericUpDownBeepVolume.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(171)))), ((int)(((byte)(173)))), ((int)(((byte)(179)))));
+            this.numericUpDownBeepVolume.BorderColorDisabled = System.Drawing.Color.FromArgb(((int)(((byte)(120)))), ((int)(((byte)(120)))), ((int)(((byte)(120)))));
+            this.numericUpDownBeepVolume.ButtonForeColor = System.Drawing.SystemColors.ControlText;
+            this.numericUpDownBeepVolume.ButtonForeColorDown = System.Drawing.Color.Orange;
+            this.numericUpDownBeepVolume.ButtonForeColorOver = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(120)))), ((int)(((byte)(215)))));
+            this.numericUpDownBeepVolume.DecimalPlaces = 0;
+            this.numericUpDownBeepVolume.Increment = new decimal(new int[] {
+            5,
+            0,
+            0,
+            0});
+            this.numericUpDownBeepVolume.Location = new System.Drawing.Point(100, 46);
+            this.numericUpDownBeepVolume.Maximum = new decimal(new int[] {
+            100,
+            0,
+            0,
+            0});
+            this.numericUpDownBeepVolume.Minimum = new decimal(new int[] {
+            0,
+            0,
+            0,
+            0});
+            this.numericUpDownBeepVolume.Name = "numericUpDownBeepVolume";
+            this.numericUpDownBeepVolume.Size = new System.Drawing.Size(56, 21);
+            this.numericUpDownBeepVolume.TabIndex = 2;
+            this.numericUpDownBeepVolume.TabStop = false;
+            this.numericUpDownBeepVolume.ThousandsSeparator = false;
+            this.numericUpDownBeepVolume.Value = new decimal(new int[] {
+            20,
+            0,
+            0,
+            0});
+            // 
+            // buttonPreviewBeep
+            // 
+            this.buttonPreviewBeep.Location = new System.Drawing.Point(164, 45);
+            this.buttonPreviewBeep.Name = "buttonPreviewBeep";
+            this.buttonPreviewBeep.Size = new System.Drawing.Size(75, 23);
+            this.buttonPreviewBeep.TabIndex = 3;
+            this.buttonPreviewBeep.Text = "Preview";
+            this.buttonPreviewBeep.UseVisualStyleBackColor = true;
+            this.buttonPreviewBeep.Click += new System.EventHandler(this.buttonPreviewBeep_Click);
             // 
             // groupBoxToolsAutoBr
             // 
@@ -7040,6 +7127,8 @@ namespace Nikse.SubtitleEdit.Forms.Options
             this.groupBoxWaveformAppearence.PerformLayout();
             this.panelTools.ResumeLayout(false);
             this.groupBoxToolsMisc.ResumeLayout(false);
+            this.groupBoxSounds.ResumeLayout(false);
+            this.groupBoxSounds.PerformLayout();
             this.groupBoxToolsMisc.PerformLayout();
             this.groupBoxToolsAutoBr.ResumeLayout(false);
             this.groupBoxToolsAutoBr.PerformLayout();
@@ -7524,6 +7613,11 @@ namespace Nikse.SubtitleEdit.Forms.Options
         private Nikse.SubtitleEdit.Controls.NikseComboBox comboBoxCustomToggleEnd;
         private Nikse.SubtitleEdit.Controls.NikseComboBox comboBoxCustomToggleStart;
         private System.Windows.Forms.Label labelShortcutCustomToggle;
+        private System.Windows.Forms.GroupBox groupBoxSounds;
+        private System.Windows.Forms.CheckBox checkBoxBeepOnTaskDone;
+        private System.Windows.Forms.Label labelBeepVolume;
+        private Nikse.SubtitleEdit.Controls.NikseUpDown numericUpDownBeepVolume;
+        private System.Windows.Forms.Button buttonPreviewBeep;
         private System.Windows.Forms.GroupBox groupBoxMpvBorder;
         private Nikse.SubtitleEdit.Controls.NikseComboBox comboBoxOpaqueBoxStyle;
         private System.Windows.Forms.RadioButton radioButtonMpvOpaqueBox;

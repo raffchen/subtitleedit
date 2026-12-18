@@ -557,6 +557,12 @@ namespace Nikse.SubtitleEdit.Forms.Options
 
             groupBoxMiscellaneous.Text = language.General;
             groupBoxToolsMisc.Text = language.Miscellaneous;
+            groupBoxSounds.Text = language.Sounds;
+            checkBoxBeepOnTaskDone.Text = language.BeepOnTaskDone;
+            labelBeepVolume.Text = language.BeepVolume;
+            buttonPreviewBeep.Text = language.Preview;
+            numericUpDownBeepVolume.Left = labelBeepVolume.Left + labelBeepVolume.Width + 5;
+            buttonPreviewBeep.Left = numericUpDownBeepVolume.Right + 5;
             groupBoxGeneralRules.Text = language.Rules;
             labelRulesProfileName.Text = language.Profile;
             checkBoxShowFrameRate.Text = language.ShowFrameRate;
@@ -908,6 +914,11 @@ namespace Nikse.SubtitleEdit.Forms.Options
 
             checkBoxShortcutsAllowLetterOrNumberInTextBox.Text = language.ShortcutsAllowSingleLetterOrNumberInTextBox;
             checkBoxShortcutsAllowLetterOrNumberInTextBox.Checked = Configuration.Settings.General.AllowLetterShortcutsInTextBox;
+
+            checkBoxBeepOnTaskDone.Checked = Configuration.Settings.Tools.BeepOnTaskDone;
+            numericUpDownBeepVolume.Value = Math.Max(numericUpDownBeepVolume.Minimum, Math.Min(numericUpDownBeepVolume.Maximum, Configuration.Settings.Tools.BeepVolume));
+            numericUpDownBeepVolume.Enabled = checkBoxBeepOnTaskDone.Checked;
+            buttonPreviewBeep.Enabled = checkBoxBeepOnTaskDone.Checked;
 
             labelShortcutCustomToggle.Text = language.ShortcutCustomToggle;
             comboBoxCustomToggleStart.Left = labelShortcutCustomToggle.Right + 5;
@@ -2422,6 +2433,8 @@ namespace Nikse.SubtitleEdit.Forms.Options
 
             Configuration.Settings.Tools.BDOpenIn = comboBoxBDOpensIn.SelectedIndex == 0 ? "OCR" : "EDIT";
             Configuration.Settings.General.AllowLetterShortcutsInTextBox = checkBoxShortcutsAllowLetterOrNumberInTextBox.Checked;
+            Configuration.Settings.Tools.BeepOnTaskDone = checkBoxBeepOnTaskDone.Checked;
+            Configuration.Settings.Tools.BeepVolume = (int)numericUpDownBeepVolume.Value;
             Configuration.Settings.General.TagsInToggleCustomTags = comboBoxCustomToggleStart.Text + "Æ" + comboBoxCustomToggleEnd.Text;
 
             toolsSettings.OcrFixUseHardcodedRules = checkBoxFixCommonOcrErrorsUsingHardcodedRules.Checked;
@@ -3860,6 +3873,19 @@ namespace Nikse.SubtitleEdit.Forms.Options
                     ProfileUiValueChanged(sender, e);
                 }
             }
+        }
+
+        private void checkBoxBeepOnTaskDone_CheckedChanged(object sender, EventArgs e)
+        {
+            numericUpDownBeepVolume.Enabled = checkBoxBeepOnTaskDone.Checked;
+            buttonPreviewBeep.Enabled = checkBoxBeepOnTaskDone.Checked;
+        }
+
+        private void buttonPreviewBeep_Click(object sender, EventArgs e)
+        {
+            Configuration.Settings.Tools.BeepOnTaskDone = checkBoxBeepOnTaskDone.Checked;
+            Configuration.Settings.Tools.BeepVolume = (int)numericUpDownBeepVolume.Value;
+            TaskDoneBeep.Play();
         }
 
         private void buttonTranslationAutoSuffix_Click(object sender, EventArgs e)

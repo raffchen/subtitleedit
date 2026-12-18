@@ -7900,6 +7900,15 @@ namespace Nikse.SubtitleEdit.Logic
                 case "Settings/ShortcutsAllowSingleLetterOrNumberInTextBox":
                     language.Settings.ShortcutsAllowSingleLetterOrNumberInTextBox = reader.Value;
                     break;
+                case "Settings/Sounds":
+                    language.Settings.Sounds = reader.Value;
+                    break;
+                case "Settings/BeepOnTaskDone":
+                    language.Settings.BeepOnTaskDone = reader.Value;
+                    break;
+                case "Settings/BeepVolume":
+                    language.Settings.BeepVolume = reader.Value;
+                    break;
                 case "Settings/ShortcutCustomToggle":
                     language.Settings.ShortcutCustomToggle = reader.Value;
                     break;

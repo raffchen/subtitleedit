@@ -1873,6 +1873,18 @@ namespace Nikse.SubtitleEdit.Core.Settings
                 settings.Tools.RemoveEmptyLinesBetweenText = Convert.ToBoolean(subNode.InnerText, CultureInfo.InvariantCulture);
             }
 
+            subNode = node.SelectSingleNode("BeepOnTaskDone");
+            if (subNode != null)
+            {
+                settings.Tools.BeepOnTaskDone = Convert.ToBoolean(subNode.InnerText, CultureInfo.InvariantCulture);
+            }
+
+            subNode = node.SelectSingleNode("BeepVolume");
+            if (subNode != null)
+            {
+                settings.Tools.BeepVolume = Convert.ToInt32(subNode.InnerText, CultureInfo.InvariantCulture);
+            }
+
             subNode = node.SelectSingleNode("MusicSymbol");
             if (subNode != null)
             {
@@ -9211,6 +9223,8 @@ namespace Nikse.SubtitleEdit.Core.Settings
                 xmlWriter.WriteElementString("VerifyPlaySeconds", settings.Tools.VerifyPlaySeconds.ToString(CultureInfo.InvariantCulture));
                 xmlWriter.WriteElementString("FixShortDisplayTimesAllowMoveStartTime", settings.Tools.FixShortDisplayTimesAllowMoveStartTime.ToString(CultureInfo.InvariantCulture));
                 xmlWriter.WriteElementString("RemoveEmptyLinesBetweenText", settings.Tools.RemoveEmptyLinesBetweenText.ToString(CultureInfo.InvariantCulture));
+                xmlWriter.WriteElementString("BeepOnTaskDone", settings.Tools.BeepOnTaskDone.ToString(CultureInfo.InvariantCulture));
+                xmlWriter.WriteElementString("BeepVolume", settings.Tools.BeepVolume.ToString(CultureInfo.InvariantCulture));
                 xmlWriter.WriteElementString("MusicSymbol", settings.Tools.MusicSymbol);
                 xmlWriter.WriteElementString("MusicSymbolReplace", settings.Tools.MusicSymbolReplace);
                 xmlWriter.WriteElementString("UnicodeSymbolsToInsert", settings.Tools.UnicodeSymbolsToInsert);

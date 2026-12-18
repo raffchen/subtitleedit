@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Media;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
@@ -59,7 +58,7 @@ namespace Nikse.SubtitleEdit.Logic
 
                 if (_timerBlinkCount % beepAtEvery * 2 == 0 && _timerBlinkSoundCount < maxBeepCount)
                 {
-                    SystemSounds.Beep.Play();
+                    TaskDoneBeep.Play();
                     _timerBlinkSoundCount++;
                 }
 

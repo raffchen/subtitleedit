@@ -2874,6 +2874,9 @@ Continue?</RestoreDefaultSettingsMsg>
     <BDOpensInOcr>OCR</BDOpensInOcr>
     <BDOpensInEdit>Edit</BDOpensInEdit>
     <ShortcutsAllowSingleLetterOrNumberInTextBox>Shortcuts: Allow single letter/number in text box</ShortcutsAllowSingleLetterOrNumberInTextBox>
+    <Sounds>Sounds</Sounds>
+    <BeepOnTaskDone>Beep when a task is done</BeepOnTaskDone>
+    <BeepVolume>Beep volume</BeepVolume>
     <ShortcutCustomToggle>Shortcut toggle custom start/end</ShortcutCustomToggle>
     <UpdateFileTypeAssociations>Update file type associations</UpdateFileTypeAssociations>
     <FileTypeAssociationsUpdated>File type associations updated</FileTypeAssociationsUpdated>

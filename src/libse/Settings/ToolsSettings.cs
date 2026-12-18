@@ -462,6 +462,8 @@ namespace Nikse.SubtitleEdit.Core.Settings
         public int AudioToTextLineMaxCharsCn { get; set; }
         public int BreakLinesLongerThan { get; set; }
         public int UnbreakLinesLongerThan { get; set; }
+        public bool BeepOnTaskDone { get; set; }
+        public int BeepVolume { get; set; }
         public bool ConvertActorColorAdd { get; set; }
         public Color ConvertActorColor { get; set; }
         public bool ConvertActorCasing { get; set; }
@@ -474,6 +476,8 @@ namespace Nikse.SubtitleEdit.Core.Settings
             VerifyPlaySeconds = 2;
             FixShortDisplayTimesAllowMoveStartTime = false;
             RemoveEmptyLinesBetweenText = true;
+            BeepOnTaskDone = true;
+            BeepVolume = 20;
             MusicSymbol = "♪";
             MusicSymbolReplace = "â™ª,â™," + // ♪ + ♫ in UTF-8 opened as ANSI
                                  "<s M/>,<s m/>," + // music symbols by subtitle creator
