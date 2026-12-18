@@ -91,5 +91,21 @@ namespace Tests.Logic.SubtitleFormats
 
             Assert.AreEqual(3, trun.Samples.Count);
         }
+
+        [TestMethod]
+        public void Mp4MdiaHugeHdlrBoxSizeDoesNotAllocateIt()
+        {
+            var data = new byte[48];
+            data[0] = 0x7F;
+            data[1] = 0xFF;
+            data[2] = 0xFF;
+            data[3] = 0xF0;
+            System.Text.Encoding.ASCII.GetBytes("hdlr").CopyTo(data, 4);
+            System.Text.Encoding.ASCII.GetBytes("text").CopyTo(data, 16);
+
+            var mdia = new Mdia(new System.IO.MemoryStream(data), (ulong)data.Length);
+
+            Assert.AreEqual("text", mdia.HandlerType);
+        }
     }
 }

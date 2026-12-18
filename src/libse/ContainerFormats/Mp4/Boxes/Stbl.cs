@@ -52,8 +52,7 @@ namespace Nikse.SubtitleEdit.Core.ContainerFormats.Mp4.Boxes
                 {
                     if (handlerType != "soun")
                     {
-                        Buffer = new byte[Size - 4];
-                        fs.Read(Buffer, 0, Buffer.Length);
+                        Buffer = ReadPayload(fs, Size - 4);
                         int version = Buffer[0];
                         var totalEntries = GetUInt(4);
 
@@ -68,8 +67,7 @@ namespace Nikse.SubtitleEdit.Core.ContainerFormats.Mp4.Boxes
                 {
                     if (handlerType != "soun")
                     {
-                        Buffer = new byte[Size - 4];
-                        fs.Read(Buffer, 0, Buffer.Length);
+                        Buffer = ReadPayload(fs, Size - 4);
                         int version = Buffer[0];
                         var totalEntries = GetUInt(4);
 
@@ -82,8 +80,7 @@ namespace Nikse.SubtitleEdit.Core.ContainerFormats.Mp4.Boxes
                 }
                 else if (Name == "stsz") // sample sizes
                 {
-                    Buffer = new byte[Size - 4];
-                    fs.Read(Buffer, 0, Buffer.Length);
+                    Buffer = ReadPayload(fs, Size - 4);
                     int version = Buffer[0];
                     var uniformSizeOfEachSample = GetUInt(4);
                     var numberOfSampleSizes = GetUInt(8);
@@ -102,8 +99,7 @@ namespace Nikse.SubtitleEdit.Core.ContainerFormats.Mp4.Boxes
                 {
                     //https://developer.apple.com/library/mac/#documentation/QuickTime/QTFF/QTFFChap2/qtff2.html#//apple_ref/doc/uid/TP40000939-CH204-SW1
 
-                    Buffer = new byte[Size - 4];
-                    fs.Read(Buffer, 0, Buffer.Length);
+                    Buffer = ReadPayload(fs, Size - 4);
                     int version = Buffer[0];
                     var numberOfSampleTimes = GetUInt(4);
                     for (var i = 0; i < numberOfSampleTimes; i++)
@@ -118,8 +114,7 @@ namespace Nikse.SubtitleEdit.Core.ContainerFormats.Mp4.Boxes
                 }
                 else if (Name == "stsc") // sample table sample to chunk map
                 {
-                    Buffer = new byte[Size - 4];
-                    fs.Read(Buffer, 0, Buffer.Length);
+                    Buffer = ReadPayload(fs, Size - 4);
                     int version = Buffer[0];
                     var numberOfSampleTimes = GetUInt(4);
                     for (var i = 0; i < numberOfSampleTimes; i++)

@@ -64,6 +64,37 @@ namespace Nikse.SubtitleEdit.Core.ContainerFormats.Mp4.Boxes
             return string.Join(Environment.NewLine, Encoding.UTF8.GetString(buffer, index, count).SplitToLines());
         }
 
+        /// <summary>
+        /// Reads a box payload whose length comes from the box size in the file. A corrupt size
+        /// asked for gigabytes (OutOfMemoryException), so cap it by the bytes left in the stream.
+        /// The few extra bytes keep the zero padding that the "Size - 4" reads of the last box in
+        /// a file have always relied on.
+        /// </summary>
+        internal static byte[] ReadPayload(System.IO.Stream fs, ulong length)
+        {
+            var bytesLeft = fs.Length > fs.Position ? (ulong)(fs.Length - fs.Position) : 0UL;
+            var size = Math.Min(length, bytesLeft + 8);
+            if (size > int.MaxValue)
+            {
+                size = int.MaxValue;
+            }
+
+            var buffer = new byte[(int)size];
+            var offset = 0;
+            while (offset < buffer.Length)
+            {
+                var read = fs.Read(buffer, offset, buffer.Length - offset);
+                if (read <= 0)
+                {
+                    break;
+                }
+
+                offset += read;
+            }
+
+            return buffer;
+        }
+
         internal bool InitializeSizeAndName(System.IO.Stream fs)
         {
             if (StartPosition == 0)
