@@ -12205,9 +12205,20 @@ namespace Nikse.SubtitleEdit.Forms
             SplitSelectedParagraph(null, null);
         }
 
+        /// <summary>
+        /// A split always ends up in (at most) two paragraphs, so the two-line auto-break algorithm must be
+        /// used here. Utilities.AutoBreakLine would call AutoBreakLineMoreThanTwoLines when "max number of
+        /// lines" is greater than two, and that algorithm breaks short lines into one word per line.
+        /// </summary>
+        private static string AutoBreakLineForSplit(string text, int maximumLength, int mergeLinesShorterThan, string language)
+        {
+            return Utilities.AutoBreakLinePrivate(text, maximumLength, mergeLinesShorterThan, language, Configuration.Settings.Tools.AutoBreakLineEndingEarly);
+        }
+
         private void SplitSelectedParagraph(double? splitSeconds, int? textIndex, bool autoBreak = false)
         {
             var maxSingleLineLength = Configuration.Settings.General.SubtitleLineMaximumLength;
+            var splitLineAutoBreak = Configuration.Settings.General.SplitLineAutoBreak;
             var language = LanguageAutoDetect.AutoDetectGoogleLanguage(_subtitle);
             var dialogHelper = new DialogSplitMerge { DialogStyle = Configuration.Settings.General.DialogStyle, TwoLetterLanguageCode = language };
             int? originalTextIndex = null;
@@ -12261,8 +12272,8 @@ namespace Nikse.SubtitleEdit.Forms
                         }
                     }
 
-                    currentParagraph.Text = a.SplitToLines().Any(line => line.Length > maxSingleLineLength) ? Utilities.AutoBreakLine(a, language) : a;
-                    newParagraph.Text = b.SplitToLines().Any(line => line.Length > maxSingleLineLength) ? Utilities.AutoBreakLine(b, language) : b;
+                    currentParagraph.Text = splitLineAutoBreak && a.SplitToLines().Any(line => line.Length > maxSingleLineLength) ? Utilities.AutoBreakLine(a, language) : a;
+                    newParagraph.Text = splitLineAutoBreak && b.SplitToLines().Any(line => line.Length > maxSingleLineLength) ? Utilities.AutoBreakLine(b, language) : b;
                 }
                 else
                 {
@@ -12274,8 +12285,8 @@ namespace Nikse.SubtitleEdit.Forms
 
                     if (lines.Count == 2 && (l0.EndsWith('.') || l0.EndsWith('!') || l0.EndsWith('?') || l0.EndsWith('…') || l0.EndsWith('؟')))
                     {
-                        currentParagraph.Text = Utilities.AutoBreakLine(lines[0], language);
-                        newParagraph.Text = Utilities.AutoBreakLine(lines[1], language);
+                        currentParagraph.Text = splitLineAutoBreak ? Utilities.AutoBreakLine(lines[0], language) : lines[0];
+                        newParagraph.Text = splitLineAutoBreak ? Utilities.AutoBreakLine(lines[1], language) : lines[1];
                         if (currentParagraph.Text.StartsWith("<i>", StringComparison.Ordinal) && !currentParagraph.Text.Contains("</i>") &&
                             newParagraph.Text.EndsWith("</i>", StringComparison.Ordinal) && !newParagraph.Text.Contains("<i>"))
                         {
@@ -12318,29 +12329,11 @@ namespace Nikse.SubtitleEdit.Forms
                             }
                             else
                             {
-                                s = Utilities.AutoBreakLine(currentParagraph.Text, 5, Configuration.Settings.General.MergeLinesShorterThan, language);
+                                s = AutoBreakLineForSplit(currentParagraph.Text, 5, Configuration.Settings.General.MergeLinesShorterThan, language);
                             }
                         }
 
                         lines = s.SplitToLines();
-                        if (lines.Count == 1)
-                        {
-                            s = Utilities.AutoBreakLine(currentParagraph.Text, 3, 20, language);
-                            lines = s.SplitToLines();
-                        }
-
-                        if (lines.Count == 1)
-                        {
-                            s = Utilities.AutoBreakLine(currentParagraph.Text, 3, 18, language);
-                            lines = s.SplitToLines();
-                        }
-
-                        if (lines.Count == 1)
-                        {
-                            s = Utilities.AutoBreakLine(currentParagraph.Text, 3, 15, language);
-                            lines = s.SplitToLines();
-                        }
-
                         if (lines.Count == 2)
                         {
                             if (Utilities.CountTagInText(s, "<i>") == 1 && lines[0].Contains("<i>", StringComparison.Ordinal) && lines[1].Contains("</i>", StringComparison.Ordinal))
@@ -12349,17 +12342,17 @@ namespace Nikse.SubtitleEdit.Forms
                                 lines[1] = "<i>" + lines[1];
                             }
 
-                            currentParagraph.Text = Utilities.AutoBreakLine(lines[0], language);
-                            newParagraph.Text = Utilities.AutoBreakLine(lines[1], language);
+                            currentParagraph.Text = splitLineAutoBreak ? Utilities.AutoBreakLine(lines[0], language) : lines[0];
+                            newParagraph.Text = splitLineAutoBreak ? Utilities.AutoBreakLine(lines[1], language) : lines[1];
                         }
                         else if (lines.Count == 1)
                         {
-                            currentParagraph.Text = Utilities.AutoBreakLine(lines[0], language);
+                            currentParagraph.Text = splitLineAutoBreak ? Utilities.AutoBreakLine(lines[0], language) : lines[0];
                             newParagraph.Text = string.Empty;
                         }
                         else if (lines.Count == 3)
                         {
-                            currentParagraph.Text = Utilities.AutoBreakLine(lines[0] + Environment.NewLine + lines[1], language);
+                            currentParagraph.Text = splitLineAutoBreak ? Utilities.AutoBreakLine(lines[0] + Environment.NewLine + lines[1], language) : lines[0] + Environment.NewLine + lines[1];
                             newParagraph.Text = lines[2];
                         }
                         else if (lines.Count > 3)
@@ -12371,14 +12364,14 @@ namespace Nikse.SubtitleEdit.Forms
                                 sb1.AppendLine(lines[i]);
                             }
 
-                            currentParagraph.Text = Utilities.AutoBreakLine(sb1.ToString(), language);
+                            currentParagraph.Text = splitLineAutoBreak ? Utilities.AutoBreakLine(sb1.ToString(), language) : sb1.ToString().TrimEnd();
                             sb1 = new StringBuilder();
                             for (int i = half; i < lines.Count; i++)
                             {
                                 sb1.AppendLine(lines[i]);
                             }
 
-                            newParagraph.Text = Utilities.AutoBreakLine(sb1.ToString(), language);
+                            newParagraph.Text = splitLineAutoBreak ? Utilities.AutoBreakLine(sb1.ToString(), language) : sb1.ToString().TrimEnd();
                         }
 
                         if (currentParagraph.Text.Contains("<i>", StringComparison.Ordinal) && !currentParagraph.Text.Contains("</i>", StringComparison.Ordinal) &&
@@ -12442,7 +12435,7 @@ namespace Nikse.SubtitleEdit.Forms
                 FixSplitBoxTag(currentParagraph, newParagraph);
                 SetSplitTime(splitSeconds, currentParagraph, newParagraph, oldText);
 
-                if (autoBreak)
+                if (autoBreak && splitLineAutoBreak)
                 {
                     currentParagraph.Text = Utilities.AutoBreakLine(currentParagraph.Text);
                     newParagraph.Text = Utilities.AutoBreakLine(newParagraph.Text);
@@ -12471,8 +12464,8 @@ namespace Nikse.SubtitleEdit.Forms
                         {
                             var firstPart = oldText.Substring(0, originalTextIndex.Value).Trim();
                             var secondPart = oldText.Substring(originalTextIndex.Value).Trim();
-                            originalCurrent.Text = firstPart.SplitToLines().Any(line => line.Length > maxSingleLineLength) ? Utilities.AutoBreakLine(firstPart, language) : firstPart;
-                            originalNew.Text = secondPart.SplitToLines().Any(line => line.Length > maxSingleLineLength) ? Utilities.AutoBreakLine(secondPart, language) : secondPart;
+                            originalCurrent.Text = splitLineAutoBreak && firstPart.SplitToLines().Any(line => line.Length > maxSingleLineLength) ? Utilities.AutoBreakLine(firstPart, language) : firstPart;
+                            originalNew.Text = splitLineAutoBreak && secondPart.SplitToLines().Any(line => line.Length > maxSingleLineLength) ? Utilities.AutoBreakLine(secondPart, language) : secondPart;
                             if (originalCurrent.Text.Contains("<i>", StringComparison.Ordinal) && !originalCurrent.Text.Contains("</i>", StringComparison.Ordinal) &&
                                 originalNew.Text.Contains("</i>", StringComparison.Ordinal) && !originalNew.Text.Contains("<i>", StringComparison.Ordinal))
                             {
@@ -12534,8 +12527,8 @@ namespace Nikse.SubtitleEdit.Forms
 
                             lines[0] = a;
                             lines[1] = b;
-                            originalCurrent.Text = Utilities.AutoBreakLine(a);
-                            originalNew.Text = Utilities.AutoBreakLine(b);
+                            originalCurrent.Text = splitLineAutoBreak ? Utilities.AutoBreakLine(a) : a;
+                            originalNew.Text = splitLineAutoBreak ? Utilities.AutoBreakLine(b) : b;
                         }
                         else if (Utilities.GetNumberOfLines(originalCurrent.Text) == 2)
                         {
@@ -12543,25 +12536,7 @@ namespace Nikse.SubtitleEdit.Forms
                         }
                         else
                         {
-                            string s = Utilities.AutoBreakLine(originalCurrent.Text, 5, Configuration.Settings.General.MergeLinesShorterThan, languageOriginal);
-                            lines = s.SplitToLines();
-                        }
-
-                        if (lines.Count == 1)
-                        {
-                            string s = Utilities.AutoBreakLine(lines[0], 3, 20, languageOriginal);
-                            lines = s.SplitToLines();
-                        }
-
-                        if (lines.Count == 1)
-                        {
-                            string s = Utilities.AutoBreakLine(lines[0], 3, 18, languageOriginal);
-                            lines = s.SplitToLines();
-                        }
-
-                        if (lines.Count == 1)
-                        {
-                            string s = Utilities.AutoBreakLine(lines[0], 3, 15, languageOriginal);
+                            string s = AutoBreakLineForSplit(originalCurrent.Text, 5, Configuration.Settings.General.MergeLinesShorterThan, languageOriginal);
                             lines = s.SplitToLines();
                         }
 
@@ -12595,8 +12570,8 @@ namespace Nikse.SubtitleEdit.Forms
                             lines[0] = a;
                             lines[1] = b;
 
-                            originalCurrent.Text = Utilities.AutoBreakLine(lines[0]);
-                            originalNew.Text = Utilities.AutoBreakLine(lines[1]);
+                            originalCurrent.Text = splitLineAutoBreak ? Utilities.AutoBreakLine(lines[0]) : lines[0];
+                            originalNew.Text = splitLineAutoBreak ? Utilities.AutoBreakLine(lines[1]) : lines[1];
                         }
                         else if (lines.Count == 1)
                         {
@@ -12653,7 +12628,7 @@ namespace Nikse.SubtitleEdit.Forms
                         FixSplitFontTag(originalCurrent, originalNew);
                         FixSplitBoxTag(originalCurrent, originalNew);
 
-                        if (autoBreak)
+                        if (autoBreak && splitLineAutoBreak)
                         {
                             originalCurrent.Text = Utilities.AutoBreakLine(originalCurrent.Text);
                             originalNew.Text = Utilities.AutoBreakLine(originalNew.Text);

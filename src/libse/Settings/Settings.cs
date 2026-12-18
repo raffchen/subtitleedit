@@ -1495,6 +1495,12 @@ namespace Nikse.SubtitleEdit.Core.Settings
                 settings.General.SplitRemovesDashes = Convert.ToBoolean(subNode.InnerText.Trim());
             }
 
+            subNode = node.SelectSingleNode("SplitLineAutoBreak");
+            if (subNode != null)
+            {
+                settings.General.SplitLineAutoBreak = Convert.ToBoolean(subNode.InnerText.Trim());
+            }
+
             subNode = node.SelectSingleNode("ClearStatusBarAfterSeconds");
             if (subNode != null)
             {
@@ -9133,6 +9139,7 @@ namespace Nikse.SubtitleEdit.Core.Settings
                 xmlWriter.WriteElementString("UseTimeFormatHHMMSSFF", settings.General.UseTimeFormatHHMMSSFF.ToString(CultureInfo.InvariantCulture));
                 xmlWriter.WriteElementString("SplitBehavior", settings.General.SplitBehavior.ToString(CultureInfo.InvariantCulture));
                 xmlWriter.WriteElementString("SplitRemovesDashes", settings.General.SplitRemovesDashes.ToString(CultureInfo.InvariantCulture));
+                xmlWriter.WriteElementString("SplitLineAutoBreak", settings.General.SplitLineAutoBreak.ToString(CultureInfo.InvariantCulture));
                 xmlWriter.WriteElementString("ClearStatusBarAfterSeconds", settings.General.ClearStatusBarAfterSeconds.ToString(CultureInfo.InvariantCulture));
                 xmlWriter.WriteElementString("Company", settings.General.Company);
                 xmlWriter.WriteElementString("MoveVideo100Or500MsPlaySmallSample", settings.General.MoveVideo100Or500MsPlaySmallSample.ToString(CultureInfo.InvariantCulture));

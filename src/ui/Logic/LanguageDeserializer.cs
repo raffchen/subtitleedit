@@ -6613,6 +6613,9 @@ namespace Nikse.SubtitleEdit.Logic
                 case "Settings/SplitBehaviorNext":
                     language.Settings.SplitBehaviorNext = reader.Value;
                     break;
+                case "Settings/SplitLineAutoBreak":
+                    language.Settings.SplitLineAutoBreak = reader.Value;
+                    break;
                 case "Settings/VideoEngine":
                     language.Settings.VideoEngine = reader.Value;
                     break;

@@ -2619,6 +2619,7 @@
             public string SplitBehaviorPrevious { get; set; }
             public string SplitBehaviorHalf { get; set; }
             public string SplitBehaviorNext { get; set; }
+            public string SplitLineAutoBreak { get; set; }
             public string VideoEngine { get; set; }
             public string DirectShow { get; set; }
             public string DirectShowDescription { get; set; }

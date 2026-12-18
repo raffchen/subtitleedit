@@ -662,6 +662,7 @@ namespace Nikse.SubtitleEdit.Forms.Options
             comboBoxAutoBackupDeleteAfter.Left = labelAutoBackupDeleteAfter.Left + labelAutoBackupDeleteAfter.Width + 1;
             checkBoxCheckForUpdates.Text = language.CheckForUpdates;
             checkBoxAutoSave.Text = language.AutoSave;
+            checkBoxSplitLineAutoBreak.Text = language.SplitLineAutoBreak;
             checkBoxCheckForUpdates.Left = checkBoxAutoSave.Left + checkBoxAutoSave.Width + 15;
             checkBoxAllowEditOfOriginalSubtitle.Text = language.AllowEditOfOriginalSubtitle;
             checkBoxPromptDeleteLines.Text = language.PromptDeleteLines;
@@ -1051,6 +1052,7 @@ namespace Nikse.SubtitleEdit.Forms.Options
 
             checkBoxCheckForUpdates.Checked = gs.CheckForUpdates;
             checkBoxAutoSave.Checked = gs.AutoSave;
+            checkBoxSplitLineAutoBreak.Checked = gs.SplitLineAutoBreak;
 
             comboBoxSpellChecker.SelectedIndex = gs.SpellChecker.Contains("word", StringComparison.OrdinalIgnoreCase) ? 1 : 0;
 
@@ -2257,6 +2259,7 @@ namespace Nikse.SubtitleEdit.Forms.Options
 
             gs.CheckForUpdates = checkBoxCheckForUpdates.Checked;
             gs.AutoSave = checkBoxAutoSave.Checked;
+            gs.SplitLineAutoBreak = checkBoxSplitLineAutoBreak.Checked;
 
             if (comboBoxTimeCodeMode.Visible)
             {

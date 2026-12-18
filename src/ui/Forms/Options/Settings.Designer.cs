@@ -45,6 +45,7 @@ namespace Nikse.SubtitleEdit.Forms.Options
             this.labelTranslationAutoSuffix = new System.Windows.Forms.Label();
             this.labelSplitBehavior = new System.Windows.Forms.Label();
             this.comboBoxSplitBehavior = new Nikse.SubtitleEdit.Controls.NikseComboBox();
+            this.checkBoxSplitLineAutoBreak = new System.Windows.Forms.CheckBox();
             this.checkBoxAutoSave = new System.Windows.Forms.CheckBox();
             this.comboBoxSaveAsFileNameFrom = new Nikse.SubtitleEdit.Controls.NikseComboBox();
             this.labelSaveAsFileNameFrom = new System.Windows.Forms.Label();
@@ -662,6 +663,7 @@ namespace Nikse.SubtitleEdit.Forms.Options
             this.groupBoxMiscellaneous.Controls.Add(this.labelTranslationAutoSuffix);
             this.groupBoxMiscellaneous.Controls.Add(this.labelSplitBehavior);
             this.groupBoxMiscellaneous.Controls.Add(this.comboBoxSplitBehavior);
+            this.groupBoxMiscellaneous.Controls.Add(this.checkBoxSplitLineAutoBreak);
             this.groupBoxMiscellaneous.Controls.Add(this.checkBoxAutoSave);
             this.groupBoxMiscellaneous.Controls.Add(this.comboBoxSaveAsFileNameFrom);
             this.groupBoxMiscellaneous.Controls.Add(this.labelSaveAsFileNameFrom);
@@ -807,6 +809,16 @@ namespace Nikse.SubtitleEdit.Forms.Options
             this.comboBoxSplitBehavior.Size = new System.Drawing.Size(207, 21);
             this.comboBoxSplitBehavior.TabIndex = 21;
             this.comboBoxSplitBehavior.UsePopupWindow = false;
+            // 
+            // checkBoxSplitLineAutoBreak
+            // 
+            this.checkBoxSplitLineAutoBreak.AutoSize = true;
+            this.checkBoxSplitLineAutoBreak.Location = new System.Drawing.Point(421, 325);
+            this.checkBoxSplitLineAutoBreak.Name = "checkBoxSplitLineAutoBreak";
+            this.checkBoxSplitLineAutoBreak.Size = new System.Drawing.Size(180, 17);
+            this.checkBoxSplitLineAutoBreak.TabIndex = 22;
+            this.checkBoxSplitLineAutoBreak.Text = "Auto break lines when splitting";
+            this.checkBoxSplitLineAutoBreak.UseVisualStyleBackColor = true;
             // 
             // checkBoxAutoSave
             // 
@@ -7418,6 +7430,7 @@ namespace Nikse.SubtitleEdit.Forms.Options
         private System.Windows.Forms.CheckBox checkBoxWaveformSingleClickSelect;
         private System.Windows.Forms.Label labelSplitBehavior;
         private Nikse.SubtitleEdit.Controls.NikseComboBox comboBoxSplitBehavior;
+        private System.Windows.Forms.CheckBox checkBoxSplitLineAutoBreak;
         private System.Windows.Forms.Button buttonLineWidthSettings;
         private System.Windows.Forms.CheckBox checkBoxSyntaxColorTextTooWide;
         private System.Windows.Forms.Label labelContinuationStyle;
