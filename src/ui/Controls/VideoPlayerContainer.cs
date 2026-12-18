@@ -237,7 +237,7 @@ namespace Nikse.SubtitleEdit.Controls
             FontSizeFactor = 1.0F;
             BorderStyle = BorderStyle.None;
             _resources = new System.ComponentModel.ComponentResourceManager(typeof(VideoPlayerContainer));
-            _labelVolume.Text = Configuration.Settings.General.VideoPlayerDefaultVolume + "%";
+            _labelVolume.Text = GetVolumeText(Configuration.Settings.General.VideoPlayerDefaultVolume);
             BackColor = _backgroundColor;
             Controls.Add(MakePlayerPanel());
             Controls.Add(MakeSubtitlesPanel());
@@ -1064,6 +1064,8 @@ namespace Nikse.SubtitleEdit.Controls
             _pictureBoxVolumeBarBackground.SizeMode = PictureBoxSizeMode.AutoSize;
             _pictureBoxVolumeBarBackground.TabStop = false;
             _pictureBoxVolumeBarBackground.MouseDown += PictureBoxVolumeBarBackgroundMouseDown;
+            _pictureBoxVolumeBarBackground.MouseMove += PictureBoxVolumeBarMouseMove;
+            _pictureBoxVolumeBarBackground.MouseUp += PictureBoxVolumeBarMouseUp;
             _panelControls.Controls.Add(_pictureBoxVolumeBarBackground);
 
             _pictureBoxVolumeBar.Image = (Image)_resources.GetObject("pictureBoxVolumeBar.Image");
@@ -1073,6 +1075,8 @@ namespace Nikse.SubtitleEdit.Controls
             _pictureBoxVolumeBar.SizeMode = PictureBoxSizeMode.StretchImage;
             _pictureBoxVolumeBar.TabStop = false;
             _pictureBoxVolumeBar.MouseDown += PictureBoxVolumeBarMouseDown;
+            _pictureBoxVolumeBar.MouseMove += PictureBoxVolumeBarMouseMove;
+            _pictureBoxVolumeBar.MouseUp += PictureBoxVolumeBarMouseUp;
             _panelControls.Controls.Add(_pictureBoxVolumeBar);
             _pictureBoxVolumeBar.BringToFront();
 
@@ -1950,10 +1954,16 @@ namespace Nikse.SubtitleEdit.Controls
             return displayTimeCode;
         }
 
+        private bool _isDraggingVolume;
+
         private void SetVolumeBarPosition(int mouseX)
         {
             var max = _pictureBoxVolumeBarBackground.Width - 18;
-            if (mouseX > max)
+            if (mouseX < 0)
+            {
+                mouseX = 0;
+            }
+            else if (mouseX > max)
             {
                 mouseX = max;
             }
@@ -1965,20 +1975,75 @@ namespace Nikse.SubtitleEdit.Controls
                 _videoPlayer.Volume = (int)percent;
             }
 
-            _labelVolume.Text = (int)percent + "%";
+            _labelVolume.Text = GetVolumeText((int)percent);
             Configuration.Settings.General.VideoPlayerDefaultVolume = (int)percent;
+        }
+
+        private static string GetVolumeText(double volume)
+        {
+            if (Configuration.Settings.General.AllowVolumeBoost)
+            {
+                volume *= Nikse.SubtitleEdit.Logic.VideoPlayers.VideoPlayer.VolumeBoostFactor;
+            }
+
+            return (int)Math.Round(volume) + "%";
         }
 
         private void PictureBoxVolumeBarBackgroundMouseDown(object sender, MouseEventArgs e)
         {
+            if (e.Button != MouseButtons.Left)
+            {
+                return;
+            }
+
+            _isDraggingVolume = true;
+            _pictureBoxVolumeBarBackground.Capture = true;
             SetVolumeBarPosition(e.X - 6);
             OnButtonClicked?.Invoke(sender, e);
         }
 
         private void PictureBoxVolumeBarMouseDown(object sender, MouseEventArgs e)
         {
+            if (e.Button != MouseButtons.Left)
+            {
+                return;
+            }
+
+            _isDraggingVolume = true;
+            _pictureBoxVolumeBar.Capture = true;
             SetVolumeBarPosition(e.X + 2);
             OnButtonClicked?.Invoke(sender, e);
+        }
+
+        private void PictureBoxVolumeBarMouseMove(object sender, MouseEventArgs e)
+        {
+            if (!_isDraggingVolume)
+            {
+                return;
+            }
+
+            if (sender == _pictureBoxVolumeBar)
+            {
+                SetVolumeBarPosition(e.X + 2);
+            }
+            else
+            {
+                SetVolumeBarPosition(e.X - 6);
+            }
+        }
+
+        private void PictureBoxVolumeBarMouseUp(object sender, MouseEventArgs e)
+        {
+            if (!_isDraggingVolume)
+            {
+                return;
+            }
+
+            _isDraggingVolume = false;
+            if (sender is Control control)
+            {
+                control.Capture = false;
+            }
         }
 
         private void RefreshVolumeBar()
@@ -1993,7 +2058,7 @@ namespace Nikse.SubtitleEdit.Controls
                 var v = Volume;
                 var max = _pictureBoxVolumeBarBackground.Width - 18;
                 _pictureBoxVolumeBar.Width = (int)(max * v / 100.0);
-                _labelVolume.Text = v + "%";
+                _labelVolume.Text = GetVolumeText(v);
             }
         }
 

@@ -5,6 +5,8 @@ namespace Nikse.SubtitleEdit.Logic.VideoPlayers
 {
     public abstract class VideoPlayer
     {
+        public const double VolumeBoostFactor = 2.0;
+
         public abstract string PlayerName { get; }
         public string VideoFileName { get; protected set; }
         public abstract int Volume { get; set; }

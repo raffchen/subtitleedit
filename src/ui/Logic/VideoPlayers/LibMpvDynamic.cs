@@ -156,7 +156,7 @@ namespace Nikse.SubtitleEdit.Logic.VideoPlayers
             get => _volume;
             set
             {
-                var v = Configuration.Settings.General.AllowVolumeBoost ? (int)Math.Round(value * 1.5) : value;
+                var v = Configuration.Settings.General.AllowVolumeBoost ? (int)Math.Round(value * VolumeBoostFactor) : value;
                 DoMpvCommand("set", "volume", v.ToString(CultureInfo.InvariantCulture));
                 _volume = value;
             }

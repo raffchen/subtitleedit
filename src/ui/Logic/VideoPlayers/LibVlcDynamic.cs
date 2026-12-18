@@ -348,7 +348,7 @@ namespace Nikse.SubtitleEdit.Logic.VideoPlayers
 
                 if (Configuration.Settings.General.AllowVolumeBoost)
                 {
-                    var result = (int)Math.Round(_libvlc_audio_get_volume(_mediaPlayer) / 5.0);
+                    var result = (int)Math.Round(_libvlc_audio_get_volume(_mediaPlayer) / VolumeBoostFactor);
                     return result > 100 ? 100 : result;
                 }
                 var v = _libvlc_audio_get_volume(_mediaPlayer);
@@ -359,7 +359,7 @@ namespace Nikse.SubtitleEdit.Logic.VideoPlayers
                 _volume = value;
                 if (Configuration.Settings.General.AllowVolumeBoost)
                 {
-                    _libvlc_audio_set_volume(_mediaPlayer, value * 5);
+                    _libvlc_audio_set_volume(_mediaPlayer, (int)Math.Round(value * VolumeBoostFactor));
                 }
                 else
                 {
