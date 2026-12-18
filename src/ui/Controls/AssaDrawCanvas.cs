@@ -101,9 +101,11 @@ namespace Nikse.SubtitleEdit.Controls
         public int GridSize { get; set; } = 20;
         public ShapeLibraryItem InsertShapeItem { get; set; }
         public Image BackgroundImage { get; set; }
+        public Image PreviewImage { get; set; }
         public double BackgroundOpacity { get; set; } = 1.0;
         public bool BackgroundStretch { get; set; }
         public double? AnimationTime { get; set; }
+        public string DefaultText { get; set; } = "Text";
 
         public DrawShape ActiveShape { get { return _activeShape; } }
         public DrawCoordinate ActivePoint { get { return _activePoint; } }
@@ -117,6 +119,7 @@ namespace Nikse.SubtitleEdit.Controls
         public event EventHandler<DrawShape> ShapeCreated;
         public event EventHandler<Color> ColorPicked;
         public event EventHandler<PointF> PointerCanvasMoved;
+        public event EventHandler ToolChanged;
 
         public void InvalidateCanvas()
         {
@@ -278,6 +281,113 @@ namespace Nikse.SubtitleEdit.Controls
             _transformOriginals = null;
             SelectedShapes.Clear();
             Invalidate();
+        }
+
+        public void SelectPoint(DrawCoordinate point)
+        {
+            if (point == null)
+            {
+                return;
+            }
+
+            var shape = point.DrawShape;
+            if (shape == null)
+            {
+                shape = Shapes.FirstOrDefault(s => s.Points.Contains(point));
+            }
+
+            SelectedShapes.Clear();
+            if (shape != null && !SelectedShapes.Contains(shape))
+            {
+                SelectedShapes.Add(shape);
+            }
+
+            _activePoint = point;
+            if (shape != null)
+            {
+                _activeShape = null;
+            }
+
+            RaiseSelectionChanged();
+            Invalidate();
+        }
+
+        public bool GetHitInfo(Point screenPoint, out DrawShape hitShape, out DrawCoordinate hitPoint)
+        {
+            hitShape = null;
+            hitPoint = null;
+            var tolerance = 8f;
+            for (var i = Shapes.Count - 1; i >= 0; i--)
+            {
+                var shape = Shapes[i];
+                if (shape.Hidden || shape.IsTextBox)
+                {
+                    continue;
+                }
+
+                for (var p = shape.Points.Count - 1; p >= 0; p--)
+                {
+                    var sp = ToScreenPoint(shape.Points[p].X, shape.Points[p].Y);
+                    if (Math.Abs(sp.X - screenPoint.X) <= tolerance && Math.Abs(sp.Y - screenPoint.Y) <= tolerance)
+                    {
+                        hitPoint = shape.Points[p];
+                        hitShape = shape;
+                        return true;
+                    }
+                }
+            }
+
+            var canvasPoint = ToCanvasPoint(new PointF(screenPoint.X, screenPoint.Y));
+            hitShape = HitTestShape(canvasPoint, 6f / Math.Max(0.1f, _zoom));
+            return hitShape != null;
+        }
+
+        private int GetMaxLayer()
+        {
+            var max = -1;
+            foreach (var shape in Shapes)
+            {
+                if (shape.Layer > max)
+                {
+                    max = shape.Layer;
+                }
+            }
+
+            return max;
+        }
+
+        private int GetLayerForColor(Color color)
+        {
+            if (CurrentLayer > GetMaxLayer())
+            {
+                return CurrentLayer;
+            }
+
+            foreach (var shape in Shapes)
+            {
+                if (!shape.IsEraser && !shape.IsTextBox && shape.ForeColor.ToArgb() == color.ToArgb())
+                {
+                    return shape.Layer;
+                }
+            }
+
+            return GetMaxLayer() + 1;
+        }
+
+        private static Color ContrastColor(Color color)
+        {
+            var luminance = 0.299 * color.R + 0.587 * color.G + 0.114 * color.B;
+            return luminance > 140 ? Color.Black : Color.White;
+        }
+
+        private void SetToolInternal(DrawingTool tool)
+        {
+            CurrentTool = tool;
+            var handler = ToolChanged;
+            if (handler != null)
+            {
+                handler(this, EventArgs.Empty);
+            }
         }
 
         public void CancelDrawing()
@@ -527,7 +637,7 @@ namespace Nikse.SubtitleEdit.Controls
             {
                 _activeShape = new DrawShape
                 {
-                    Layer = CurrentLayer,
+                    Layer = GetLayerForColor(LayerColor),
                     ForeColor = LayerColor,
                     OutlineWidth = NewShapeOutlineWidth,
                     OutlineColor = NewShapeOutlineColor,
@@ -954,6 +1064,11 @@ namespace Nikse.SubtitleEdit.Controls
                 var center = GetSelectionCenter(_transformBounds);
                 var angle = (float)(Math.Atan2(canvasPoint.Y - center.Y, canvasPoint.X - center.X) * 180 / Math.PI);
                 var delta = angle - _transformStartAngle;
+                if ((ModifierKeys & Keys.Shift) == Keys.Shift)
+                {
+                    delta = (float)Math.Round(delta / 15f) * 15f;
+                }
+
                 if (!_transformStarted)
                 {
                     if (Math.Abs(delta) < 0.25f)
@@ -965,7 +1080,7 @@ namespace Nikse.SubtitleEdit.Controls
                     _transformStarted = true;
                 }
 
-                _transformLabel = string.Format("{0:0.#}°", delta);
+                _transformLabel = string.Format("{0:0.#}Ã‚Â°", delta);
                 var radians = delta * (float)Math.PI / 180f;
                 var cos = (float)Math.Cos(radians);
                 var sin = (float)Math.Sin(radians);
@@ -1060,7 +1175,14 @@ namespace Nikse.SubtitleEdit.Controls
                 scaleY = 0.01f;
             }
 
-            _transformLabel = string.Format("{0:0.#} × {1:0.#}", scaleX, scaleY);
+            if ((ModifierKeys & Keys.Shift) == Keys.Shift && (_transformHandle == 0 || _transformHandle == 2 || _transformHandle == 4 || _transformHandle == 6))
+            {
+                var uniform = Math.Max(scaleX, scaleY);
+                scaleX = uniform;
+                scaleY = uniform;
+            }
+
+            _transformLabel = string.Format("{0:0.#} Ãƒâ€” {1:0.#}", scaleX, scaleY);
             var sx = scaleX;
             var sy = scaleY;
             var ax = anchorX;
@@ -1214,7 +1336,6 @@ namespace Nikse.SubtitleEdit.Controls
 
         private void CreateShapeFromRubberBand(PointF start, PointF end)
         {
-            var layer = CurrentLayer;
             if (CurrentTool == DrawingTool.Shape)
             {
                 PlaceLibraryShape(start, end);
@@ -1229,18 +1350,20 @@ namespace Nikse.SubtitleEdit.Controls
                 var height = Math.Abs(end.Y - start.Y);
                 if (width < 8 || height < 8)
                 {
-                    left = start.X;
-                    top = start.Y;
-                    width = 240;
-                    height = 80;
+                    width = CanvasWidth * 0.4f;
+                    height = CanvasHeight * 0.12f;
+                    left = start.X - width / 2f;
+                    top = start.Y - height / 2f;
                 }
 
+                var layer = GetMaxLayer() + 1;
                 var textBox = AssaDrawDocument.MakeRectangle(left, top, width, height, layer, LayerColor);
                 textBox.IsTextBox = true;
-                textBox.Text = "Text";
+                textBox.Text = DefaultText;
                 textBox.TextColor = LayerColor;
-                textBox.OutlineWidth = NewShapeOutlineWidth;
-                textBox.OutlineColor = NewShapeOutlineColor;
+                textBox.FontSize = Math.Max(AssaTextLayout.MinFontSize, (float)Math.Round(CanvasHeight / 16f));
+                textBox.OutlineWidth = 2;
+                textBox.OutlineColor = Color.Black;
                 textBox.SetTextBounds(left, top, left + width, top + height);
                 RaiseBeforeEdit();
                 Shapes.Add(textBox);
@@ -1249,6 +1372,7 @@ namespace Nikse.SubtitleEdit.Controls
                 _activePoint = null;
                 RaiseSelectionChanged();
                 RaiseDocumentChanged();
+                SetToolInternal(DrawingTool.Select);
                 var textHandler = TextEditRequested;
                 if (textHandler != null)
                 {
@@ -1264,6 +1388,7 @@ namespace Nikse.SubtitleEdit.Controls
                 return;
             }
 
+            var layerForShape = GetLayerForColor(LayerColor);
             DrawShape shape;
             if (CurrentTool == DrawingTool.Rectangle)
             {
@@ -1279,7 +1404,7 @@ namespace Nikse.SubtitleEdit.Controls
                     top = start.Y;
                 }
 
-                shape = AssaDrawDocument.MakeRectangle(left, top, width, height, layer, LayerColor);
+                shape = AssaDrawDocument.MakeRectangle(left, top, width, height, layerForShape, LayerColor);
             }
             else if (CurrentTool == DrawingTool.Circle)
             {
@@ -1295,7 +1420,7 @@ namespace Nikse.SubtitleEdit.Controls
                     top = start.Y;
                 }
 
-                shape = MakeEllipse(left + width / 2f, top + height / 2f, width / 2f, height / 2f, layer, LayerColor);
+                shape = MakeEllipse(left + width / 2f, top + height / 2f, width / 2f, height / 2f, layerForShape, LayerColor);
             }
             else
             {
@@ -1357,21 +1482,28 @@ namespace Nikse.SubtitleEdit.Controls
                 return;
             }
 
+            var item = InsertShapeItem;
             var width = Math.Abs(end.X - start.X);
             var height = Math.Abs(end.Y - start.Y);
             var x = Math.Min(start.X, end.X);
             var y = Math.Min(start.Y, end.Y);
             if (width < 4 || height < 4)
             {
-                width = 220;
-                height = Math.Max(20, width * InsertShapeItem.AspectRatio);
+                width = CanvasWidth / 5f;
+                height = width * item.AspectRatio;
+                if (height > CanvasHeight / 3f)
+                {
+                    height = CanvasHeight / 3f;
+                    width = item.AspectRatio > 0.001f ? height / item.AspectRatio : CanvasWidth / 5f;
+                }
+
                 x = start.X - width / 2f;
                 y = start.Y - height / 2f;
             }
 
             var firstLayer = Shapes.Count == 0 ? 0 : Shapes.Max(s => s.Layer) + 1;
             var groupId = 0;
-            var shapes = InsertShapeItem.CreateShapes(x, y, width, height, LayerColor, firstLayer);
+            var shapes = item.CreateShapes(x, y, width, height, LayerColor, firstLayer);
             if (shapes.Count == 0)
             {
                 return;
@@ -1389,10 +1521,16 @@ namespace Nikse.SubtitleEdit.Controls
                 }
 
                 groupId = maxGroup + 1;
-                foreach (var shape in shapes)
-                {
-                    shape.GroupId = groupId;
-                }
+            }
+
+            var defaultFontSize = Math.Max(AssaTextLayout.MinFontSize, (float)Math.Round(CanvasHeight / 20f));
+            foreach (var shape in shapes)
+            {
+                shape.TextColor = ContrastColor(shape.ForeColor);
+                shape.FontSize = defaultFontSize;
+                shape.GroupId = groupId;
+                var applies = !item.AnimatedColor.HasValue || shape.ForeColor.ToArgb() == item.AnimatedColor.Value.ToArgb();
+                shape.Animation = applies && item.Animation != null ? item.Animation.Clone() : null;
             }
 
             RaiseBeforeEdit();
@@ -1402,10 +1540,11 @@ namespace Nikse.SubtitleEdit.Controls
             _activePoint = null;
             RaiseSelectionChanged();
             RaiseDocumentChanged();
+            SetToolInternal(DrawingTool.Select);
             var handler = ShapeCreated;
             if (handler != null)
             {
-                if (InsertShapeItem.TextArea.HasValue)
+                if (item.TextArea.HasValue)
                 {
                     var host = shapes.FirstOrDefault(s => s.HasText || s.TextFrame.HasValue) ?? shapes[0];
                     handler(this, host);
@@ -1458,6 +1597,18 @@ namespace Nikse.SubtitleEdit.Controls
             if (ShowGrid)
             {
                 DrawGrid(g, canvasRect);
+            }
+
+            if (PreviewImage != null)
+            {
+                try
+                {
+                    g.DrawImage(PreviewImage, canvasRect);
+                }
+                catch
+                {
+                    // ignore unreadable preview image
+                }
             }
 
             // Draw shapes: animated preview or editing view

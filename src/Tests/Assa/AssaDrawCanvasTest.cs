@@ -191,6 +191,97 @@ namespace Tests.Assa
         }
 
         [TestMethod]
+        public void TextTool_Click_CreatesDefaultTextBoxAndSwitchesToSelect()
+        {
+            RunSta(() =>
+            {
+                using (var canvas = MakeCanvas())
+                {
+                    canvas.DefaultText = "Caption";
+                    var requested = false;
+                    canvas.TextEditRequested += (sender, shape) => requested = true;
+                    canvas.CurrentTool = DrawingTool.Text;
+                    MouseDown(canvas, new PointF(500, 500));
+                    MouseUp(canvas, new PointF(500, 500));
+                    Assert.AreEqual(1, canvas.Shapes.Count);
+                    var textBox = canvas.Shapes[0];
+                    Assert.IsTrue(textBox.IsTextBox);
+                    Assert.AreEqual("Caption", textBox.Text);
+                    Assert.AreEqual(0, textBox.Layer);
+                    Assert.AreEqual(2, textBox.OutlineWidth, 0.01f);
+                    Assert.AreEqual(1000 / 16f, textBox.FontSize, 1f);
+                    Assert.AreEqual(DrawingTool.Select, canvas.CurrentTool);
+                    Assert.IsTrue(requested);
+                    var bounds = textBox.GetBounds();
+                    Assert.AreEqual(400, bounds.Right - bounds.Left, 1);
+                    Assert.AreEqual(120, bounds.Bottom - bounds.Top, 1);
+                }
+            });
+        }
+
+        [TestMethod]
+        public void ShapeLibrary_AnimatedClipArt_AssignsAnimation()
+        {
+            RunSta(() =>
+            {
+                using (var canvas = MakeCanvas())
+                {
+                    var item = ShapeLibrary.BuiltIn.First(i => i.Animation != null && i.Animation.Loop != DrawLoopEffect.None);
+                    canvas.InsertShapeItem = item;
+                    canvas.CurrentTool = DrawingTool.Shape;
+                    MouseDown(canvas, new PointF(100, 100));
+                    MouseMove(canvas, new PointF(500, 500));
+                    MouseUp(canvas, new PointF(500, 500));
+                    Assert.IsTrue(canvas.Shapes.Count > 0);
+                    Assert.IsTrue(canvas.Shapes.Any(s => s.Animation != null));
+                    if (item.AnimatedColor.HasValue)
+                    {
+                        Assert.IsTrue(canvas.Shapes.Any(s => s.ForeColor.ToArgb() == item.AnimatedColor.Value.ToArgb() && s.Animation != null));
+                    }
+
+                    Assert.AreEqual(DrawingTool.Select, canvas.CurrentTool);
+                }
+            });
+        }
+
+        [TestMethod]
+        public void NewShapes_UseColorLayerAndNewLayerOverride()
+        {
+            RunSta(() =>
+            {
+                using (var canvas = MakeCanvas())
+                {
+                    canvas.CurrentTool = DrawingTool.Rectangle;
+                    canvas.LayerColor = Color.Red;
+                    MouseDown(canvas, new PointF(10, 10));
+                    MouseMove(canvas, new PointF(100, 100));
+                    MouseUp(canvas, new PointF(100, 100));
+                    Assert.AreEqual(0, canvas.Shapes[0].Layer);
+
+                    // Same color joins the same layer/line.
+                    MouseDown(canvas, new PointF(200, 10));
+                    MouseMove(canvas, new PointF(300, 100));
+                    MouseUp(canvas, new PointF(300, 100));
+                    Assert.AreEqual(0, canvas.Shapes[1].Layer);
+
+                    // A different color goes on a new layer; New layer forces the next layer.
+                    canvas.LayerColor = Color.Blue;
+                    MouseDown(canvas, new PointF(400, 10));
+                    MouseMove(canvas, new PointF(500, 100));
+                    MouseUp(canvas, new PointF(500, 100));
+                    Assert.AreEqual(1, canvas.Shapes[2].Layer);
+
+                    canvas.CurrentLayer = 5;
+                    canvas.LayerColor = Color.Green;
+                    MouseDown(canvas, new PointF(10, 300));
+                    MouseMove(canvas, new PointF(100, 400));
+                    MouseUp(canvas, new PointF(100, 400));
+                    Assert.AreEqual(5, canvas.Shapes[3].Layer);
+                }
+            });
+        }
+
+        [TestMethod]
         public void Canvas_RendersEditingAndAnimationFrames()
         {
             RunSta(() =>
