@@ -13080,11 +13080,6 @@ namespace Nikse.SubtitleEdit.Forms
                 endMilliseconds = _subtitle.Paragraphs[index].EndTime.TotalMilliseconds;
             }
 
-            if (HtmlUtil.RemoveHtmlTags(sb.ToString(), true).Length > 200)
-            {
-                return;
-            }
-
             SubtitleListview1.SelectedIndexChanged -= SubtitleListview1_SelectedIndexChanged;
             MakeHistoryForUndo(_language.BeforeMergeLines);
 
