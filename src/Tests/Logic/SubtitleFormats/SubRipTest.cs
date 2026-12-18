@@ -1,4 +1,4 @@
-using Nikse.SubtitleEdit.Core.Common;
+﻿using Nikse.SubtitleEdit.Core.Common;
 using Nikse.SubtitleEdit.Core.SubtitleFormats;
 using System;
 using System.Collections.Generic;
@@ -9,6 +9,8 @@ using System.Text;
 namespace Tests.Logic.SubtitleFormats
 {
     [TestClass]
+    [DoNotParallelize]
+    [DeploymentItem("Files")]
     public class SubRipTest
     {
         private static Subtitle Load(string input, string fileName = "test.srt")
@@ -181,9 +183,18 @@ namespace Tests.Logic.SubtitleFormats
         [TestMethod]
         public void TwoDigitMillisecondsAreFrames()
         {
-            var s = Load("1\n00:00:01,12 --> 00:00:02,24\nA\n\n2\n00:00:03,00 --> 00:00:04,12\nB");
-            var expected = SubtitleFormat.FramesToMillisecondsMax999(12);
-            Assert.AreEqual(expected, s.Paragraphs[0].StartTime.Milliseconds);
+            var oldFrameRate = Configuration.Settings.General.CurrentFrameRate;
+            try
+            {
+                Configuration.Settings.General.CurrentFrameRate = 25;
+                var s = Load("1\n00:00:01,12 --> 00:00:02,24\nA\n\n2\n00:00:03,00 --> 00:00:04,12\nB");
+                var expected = SubtitleFormat.FramesToMillisecondsMax999(12);
+                Assert.AreEqual(expected, s.Paragraphs[0].StartTime.Milliseconds);
+            }
+            finally
+            {
+                Configuration.Settings.General.CurrentFrameRate = oldFrameRate;
+            }
         }
 
         [TestMethod]
@@ -235,7 +246,15 @@ namespace Tests.Logic.SubtitleFormats
         {
             foreach (var fileName in new[] { "auto_detect_Danish.srt", "auto_detect_Russian.srt", "auto_detect_windows-1250.srt", "auto_detect_windows-1251.srt" })
             {
-                var path = Path.Combine(AppContext.BaseDirectory, "Files", fileName);
+                var path = new[]
+                {
+                    Path.Combine(Directory.GetCurrentDirectory(), fileName),
+                    Path.Combine(Directory.GetCurrentDirectory(), "Files", fileName),
+                    Path.Combine(AppContext.BaseDirectory, fileName),
+                    Path.Combine(AppContext.BaseDirectory, "Files", fileName),
+                    Path.Combine("Files", fileName),
+                }.FirstOrDefault(File.Exists);
+                Assert.IsNotNull(path, fileName);
                 var lines = File.ReadAllText(path, Encoding.UTF8).SplitToLines();
                 var subtitle = new Subtitle();
                 new SubRip().LoadSubtitle(subtitle, lines, fileName);

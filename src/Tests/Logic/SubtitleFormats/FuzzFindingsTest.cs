@@ -6,6 +6,7 @@ using System.Linq;
 namespace Tests.Logic.SubtitleFormats
 {
     [TestClass]
+    [DoNotParallelize]
     public class FuzzFindingsTest
     {
         [TestMethod]
