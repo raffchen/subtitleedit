@@ -76,5 +76,28 @@ namespace Tests.Core
             Assert.AreEqual("<i>foobar?</i>" + Environment.NewLine + "<i>foobar?</i>", HtmlUtil.FixInvalidItalicTags(s));
         }
 
+        [TestMethod]
+        [DataRow("</ i>>< <u>" + "\r\n")]
+        [DataRow("</ i><< u…" + "\r\n")]
+        [DataRow("{\\pos(1,2)}</i>< " + "\r\n")]
+        [DataRow("</i>< " + "\r\n")]
+        [DataRow("< </i>")]
+        public void FixInvalidItalicTagsDoesNotThrowOnTrailingLineBreak(string source)
+        {
+            HtmlUtil.FixInvalidItalicTags(source);
+            HtmlUtil.RemoveHtmlTags(source, true);
+        }
+
+        [TestMethod]
+        [DataRow("</ i>>< <u>" + "\r\n")]
+        [DataRow("<i>Hello</i>< ")]
+        [DataRow("< i>Hello")]
+        [DataRow("{\\an8}<i>Hello</i>")]
+        [DataRow("<v Bob>Hello</v>")]
+        public void RemoveHtmlTagsNeverLengthensInput(string source)
+        {
+            Assert.IsTrue(HtmlUtil.RemoveHtmlTags(source, true).Length <= source.Length);
+        }
+
     }
 }

@@ -882,7 +882,7 @@ namespace Nikse.SubtitleEdit.Core.Common
                     if (newLineIndex > 0)
                     {
                         var firstLine = text.Substring(0, newLineIndex).Trim();
-                        var secondLine = text.Substring(newLineIndex + 2).Trim();
+                        var secondLine = text.Substring(newLineIndex + Environment.NewLine.Length).Trim();
                         if (firstLine.EndsWith(endTag, StringComparison.Ordinal))
                         {
                             firstLine = beginTag + firstLine;
