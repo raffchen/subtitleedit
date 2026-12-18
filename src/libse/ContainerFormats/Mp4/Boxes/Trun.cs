@@ -13,6 +13,9 @@ namespace Nikse.SubtitleEdit.Core.ContainerFormats.Mp4.Boxes
         public List<TimeSegment> Samples { get; set; }
         public uint? DataOffset { get; set; }
 
+        // Far above a real fragment (a three-hour 60 fps video in a single fragment is ~650k samples).
+        private const ulong MaxSamplesWithoutPerSampleFields = 1_000_000;
+
         public Trun(Stream fs, ulong maximumLength)
         {
             Samples = new List<TimeSegment>();
@@ -49,8 +52,23 @@ namespace Nikse.SubtitleEdit.Core.ContainerFormats.Mp4.Boxes
                 DataOffset = GetUInt(0);
             }
 
-            var sampleLength = Math.Min(sampleCount * 16 + 24, maximumLength);
-            Buffer = new byte[sampleLength];
+            // maximumLength is the box's end position in the file (Box.Position), not a byte count,
+            // so cap the sample table by the bytes actually left in the stream and do the multiply
+            // in 64-bit so it cannot wrap.
+            var bytesLeftInFile = fs.Length > fs.Position ? (ulong)(fs.Length - fs.Position) : 0UL;
+
+            // Without per-sample fields (all values come from tfhd/trex defaults) the loop below reads
+            // nothing, so only sample_count bounded it: a corrupt trun declaring billions of samples
+            // hung the parser while filling the list. Every sample still needs media data, so it
+            // cannot outnumber the bytes left in the file.
+            if ((flags & (0x000100 | 0x000200 | 0x000400 | 0x000800)) == 0)
+            {
+                sampleCount = (uint)Math.Min(sampleCount, Math.Min(bytesLeftInFile, MaxSamplesWithoutPerSampleFields));
+            }
+
+            var sampleLength = Math.Min((ulong)sampleCount * 16UL + 24UL, bytesLeftInFile);
+            sampleLength = Math.Min(sampleLength, int.MaxValue);
+            Buffer = new byte[(int)sampleLength];
             readCount = fs.Read(Buffer, 0, Buffer.Length);
             if (readCount < 4)
             {

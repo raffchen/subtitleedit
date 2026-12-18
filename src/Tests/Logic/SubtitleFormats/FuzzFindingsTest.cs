@@ -1,4 +1,5 @@
 ﻿using Nikse.SubtitleEdit.Core.Common;
+using Nikse.SubtitleEdit.Core.ContainerFormats.Mp4.Boxes;
 using Nikse.SubtitleEdit.Core.SubtitleFormats;
 using System.Linq;
 
@@ -63,6 +64,32 @@ namespace Tests.Logic.SubtitleFormats
                 Assert.AreEqual(1, subtitle.Paragraphs.Count);
                 Assert.AreEqual("Tom & Jerry", subtitle.Paragraphs[0].Text);
             }
+        }
+
+        [TestMethod]
+        public void Mp4TrunHugeSampleCountWithoutPerSampleFieldsIsCapped()
+        {
+            var data = new byte[64];
+            data[4] = 0xFF;
+            data[5] = 0xFF;
+            data[6] = 0xFF;
+            data[7] = 0xFF;
+
+            var trun = new Trun(new System.IO.MemoryStream(data), (ulong)data.Length);
+
+            Assert.IsTrue(trun.Samples.Count >= 1);
+            Assert.IsTrue(trun.Samples.Count <= data.Length);
+        }
+
+        [TestMethod]
+        public void Mp4TrunSamplesWithoutPerSampleFieldsAreKept()
+        {
+            var data = new byte[64];
+            data[7] = 3;
+
+            var trun = new Trun(new System.IO.MemoryStream(data), (ulong)data.Length);
+
+            Assert.AreEqual(3, trun.Samples.Count);
         }
     }
 }
