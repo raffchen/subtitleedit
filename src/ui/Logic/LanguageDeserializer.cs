@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 using System.Text;
 using System.Xml;
 
@@ -726,6 +726,702 @@ namespace Nikse.SubtitleEdit.Logic
                     break;
                 case "AssaProgressBarGenerator/TakePosFromVideo":
                     language.AssaProgressBarGenerator.TakePosFromVideo = reader.Value;
+                    break;
+                case "AssaDraw/AssaDraw":
+                    language.AssaDraw.AssaDraw = reader.Value;
+                    break;
+                case "AssaDraw/DrawSelectTool":
+                    language.AssaDraw.DrawSelectTool = reader.Value;
+                    break;
+                case "AssaDraw/DrawUseShapeForErase":
+                    language.AssaDraw.DrawUseShapeForErase = reader.Value;
+                    break;
+                case "AssaDraw/DrawLineTool":
+                    language.AssaDraw.DrawLineTool = reader.Value;
+                    break;
+                case "AssaDraw/DrawBezierTool":
+                    language.AssaDraw.DrawBezierTool = reader.Value;
+                    break;
+                case "AssaDraw/DrawRectangleTool":
+                    language.AssaDraw.DrawRectangleTool = reader.Value;
+                    break;
+                case "AssaDraw/DrawCircleTool":
+                    language.AssaDraw.DrawCircleTool = reader.Value;
+                    break;
+                case "AssaDraw/DrawCloseShape":
+                    language.AssaDraw.DrawCloseShape = reader.Value;
+                    break;
+                case "AssaDraw/DrawDeleteShape":
+                    language.AssaDraw.DrawDeleteShape = reader.Value;
+                    break;
+                case "AssaDraw/DrawChangeLayer":
+                    language.AssaDraw.DrawChangeLayer = reader.Value;
+                    break;
+                case "AssaDraw/DrawClearAll":
+                    language.AssaDraw.DrawClearAll = reader.Value;
+                    break;
+                case "AssaDraw/DrawZoomIn":
+                    language.AssaDraw.DrawZoomIn = reader.Value;
+                    break;
+                case "AssaDraw/DrawZoomOut":
+                    language.AssaDraw.DrawZoomOut = reader.Value;
+                    break;
+                case "AssaDraw/DrawResetView":
+                    language.AssaDraw.DrawResetView = reader.Value;
+                    break;
+                case "AssaDraw/DrawToggleGrid":
+                    language.AssaDraw.DrawToggleGrid = reader.Value;
+                    break;
+                case "AssaDraw/DrawTogglePreview":
+                    language.AssaDraw.DrawTogglePreview = reader.Value;
+                    break;
+                case "AssaDraw/DrawPreviewFailed":
+                    language.AssaDraw.DrawPreviewFailed = reader.Value;
+                    break;
+                case "AssaDraw/DrawCopyToClipboard":
+                    language.AssaDraw.DrawCopyToClipboard = reader.Value;
+                    break;
+                case "AssaDraw/DrawShapes":
+                    language.AssaDraw.DrawShapes = reader.Value;
+                    break;
+                case "AssaDraw/DrawSelectedPoint":
+                    language.AssaDraw.DrawSelectedPoint = reader.Value;
+                    break;
+                case "AssaDraw/DrawSelectedShape":
+                    language.AssaDraw.DrawSelectedShape = reader.Value;
+                    break;
+                case "AssaDraw/DrawSelectedLayer":
+                    language.AssaDraw.DrawSelectedLayer = reader.Value;
+                    break;
+                case "AssaDraw/DrawToolX":
+                    language.AssaDraw.DrawToolX = reader.Value;
+                    break;
+                case "AssaDraw/DrawHelpText":
+                    language.AssaDraw.DrawHelpText = reader.Value;
+                    break;
+                case "AssaDraw/DrawMoveToLayer":
+                    language.AssaDraw.DrawMoveToLayer = reader.Value;
+                    break;
+                case "AssaDraw/DrawFlipHorizontal":
+                    language.AssaDraw.DrawFlipHorizontal = reader.Value;
+                    break;
+                case "AssaDraw/DrawFlipVertical":
+                    language.AssaDraw.DrawFlipVertical = reader.Value;
+                    break;
+                case "AssaDraw/DrawHideShape":
+                    language.AssaDraw.DrawHideShape = reader.Value;
+                    break;
+                case "AssaDraw/DrawShowShape":
+                    language.AssaDraw.DrawShowShape = reader.Value;
+                    break;
+                case "AssaDraw/DrawHideLayer":
+                    language.AssaDraw.DrawHideLayer = reader.Value;
+                    break;
+                case "AssaDraw/DrawShowLayer":
+                    language.AssaDraw.DrawShowLayer = reader.Value;
+                    break;
+                case "AssaDraw/DrawDeleteLayer":
+                    language.AssaDraw.DrawDeleteLayer = reader.Value;
+                    break;
+                case "AssaDraw/DrawDeletePoint":
+                    language.AssaDraw.DrawDeletePoint = reader.Value;
+                    break;
+                case "AssaDraw/DrawCancelDrawing":
+                    language.AssaDraw.DrawCancelDrawing = reader.Value;
+                    break;
+                case "AssaDraw/DrawLayerX":
+                    language.AssaDraw.DrawLayerX = reader.Value;
+                    break;
+                case "AssaDraw/DrawImportSvg":
+                    language.AssaDraw.DrawImportSvg = reader.Value;
+                    break;
+                case "AssaDraw/DrawRotateClockwise":
+                    language.AssaDraw.DrawRotateClockwise = reader.Value;
+                    break;
+                case "AssaDraw/DrawConvertToCurve":
+                    language.AssaDraw.DrawConvertToCurve = reader.Value;
+                    break;
+                case "AssaDraw/DrawZoom":
+                    language.AssaDraw.DrawZoom = reader.Value;
+                    break;
+                case "AssaDraw/DrawShapeTool":
+                    language.AssaDraw.DrawShapeTool = reader.Value;
+                    break;
+                case "AssaDraw/DrawColorPickerTool":
+                    language.AssaDraw.DrawColorPickerTool = reader.Value;
+                    break;
+                case "AssaDraw/DrawShapeLibrary":
+                    language.AssaDraw.DrawShapeLibrary = reader.Value;
+                    break;
+                case "AssaDraw/DrawShapeLibraryHint":
+                    language.AssaDraw.DrawShapeLibraryHint = reader.Value;
+                    break;
+                case "AssaDraw/DrawAddToLibrary":
+                    language.AssaDraw.DrawAddToLibrary = reader.Value;
+                    break;
+                case "AssaDraw/DrawRemoveFromLibrary":
+                    language.AssaDraw.DrawRemoveFromLibrary = reader.Value;
+                    break;
+                case "AssaDraw/DrawShapeName":
+                    language.AssaDraw.DrawShapeName = reader.Value;
+                    break;
+                case "AssaDraw/DrawCategorySpeechBubbles":
+                    language.AssaDraw.DrawCategorySpeechBubbles = reader.Value;
+                    break;
+                case "AssaDraw/DrawCategoryArrows":
+                    language.AssaDraw.DrawCategoryArrows = reader.Value;
+                    break;
+                case "AssaDraw/DrawCategoryBasicShapes":
+                    language.AssaDraw.DrawCategoryBasicShapes = reader.Value;
+                    break;
+                case "AssaDraw/DrawCategorySymbols":
+                    language.AssaDraw.DrawCategorySymbols = reader.Value;
+                    break;
+                case "AssaDraw/DrawCategoryClipArt":
+                    language.AssaDraw.DrawCategoryClipArt = reader.Value;
+                    break;
+                case "AssaDraw/DrawCategoryAnimatedClipArt":
+                    language.AssaDraw.DrawCategoryAnimatedClipArt = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtRedHeart":
+                    language.AssaDraw.DrawClipArtRedHeart = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtAngerMark":
+                    language.AssaDraw.DrawClipArtAngerMark = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtSweatDrop":
+                    language.AssaDraw.DrawClipArtSweatDrop = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtSparkles":
+                    language.AssaDraw.DrawClipArtSparkles = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtBlush":
+                    language.AssaDraw.DrawClipArtBlush = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtSurpriseLines":
+                    language.AssaDraw.DrawClipArtSurpriseLines = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtBamBurst":
+                    language.AssaDraw.DrawClipArtBamBurst = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtZzz":
+                    language.AssaDraw.DrawClipArtZzz = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtSun":
+                    language.AssaDraw.DrawClipArtSun = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtFlame":
+                    language.AssaDraw.DrawClipArtFlame = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtLightBulb":
+                    language.AssaDraw.DrawClipArtLightBulb = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtLightningBolt":
+                    language.AssaDraw.DrawClipArtLightningBolt = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtColoredMusicNotes":
+                    language.AssaDraw.DrawClipArtColoredMusicNotes = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtPhone":
+                    language.AssaDraw.DrawClipArtPhone = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtQuestionMark":
+                    language.AssaDraw.DrawClipArtQuestionMark = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtExclamationMark":
+                    language.AssaDraw.DrawClipArtExclamationMark = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtGreenCheck":
+                    language.AssaDraw.DrawClipArtGreenCheck = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtRedCross":
+                    language.AssaDraw.DrawClipArtRedCross = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtThumbsUp":
+                    language.AssaDraw.DrawClipArtThumbsUp = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtGoldStar":
+                    language.AssaDraw.DrawClipArtGoldStar = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtBrokenHeart":
+                    language.AssaDraw.DrawClipArtBrokenHeart = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtGhost":
+                    language.AssaDraw.DrawClipArtGhost = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtSkull":
+                    language.AssaDraw.DrawClipArtSkull = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtSnowflake":
+                    language.AssaDraw.DrawClipArtSnowflake = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtMoonAndStars":
+                    language.AssaDraw.DrawClipArtMoonAndStars = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtRainCloud":
+                    language.AssaDraw.DrawClipArtRainCloud = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtBomb":
+                    language.AssaDraw.DrawClipArtBomb = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtGift":
+                    language.AssaDraw.DrawClipArtGift = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtCrown":
+                    language.AssaDraw.DrawClipArtCrown = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtClock":
+                    language.AssaDraw.DrawClipArtClock = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtClapperboard":
+                    language.AssaDraw.DrawClipArtClapperboard = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtMicrophone":
+                    language.AssaDraw.DrawClipArtMicrophone = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtWarningSign":
+                    language.AssaDraw.DrawClipArtWarningSign = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtNoEntry":
+                    language.AssaDraw.DrawClipArtNoEntry = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtPopcorn":
+                    language.AssaDraw.DrawClipArtPopcorn = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtCoffeeCup":
+                    language.AssaDraw.DrawClipArtCoffeeCup = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtRainbow":
+                    language.AssaDraw.DrawClipArtRainbow = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtTrophy":
+                    language.AssaDraw.DrawClipArtTrophy = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtRocket":
+                    language.AssaDraw.DrawClipArtRocket = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtBalloon":
+                    language.AssaDraw.DrawClipArtBalloon = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtCamera":
+                    language.AssaDraw.DrawClipArtCamera = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtPartyPopper":
+                    language.AssaDraw.DrawClipArtPartyPopper = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtPizzaSlice":
+                    language.AssaDraw.DrawClipArtPizzaSlice = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtIceCream":
+                    language.AssaDraw.DrawClipArtIceCream = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtUmbrella":
+                    language.AssaDraw.DrawClipArtUmbrella = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtCatFace":
+                    language.AssaDraw.DrawClipArtCatFace = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtKey":
+                    language.AssaDraw.DrawClipArtKey = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtChristmasTree":
+                    language.AssaDraw.DrawClipArtChristmasTree = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtYouTube":
+                    language.AssaDraw.DrawClipArtYouTube = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtInstagram":
+                    language.AssaDraw.DrawClipArtInstagram = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtLinkedIn":
+                    language.AssaDraw.DrawClipArtLinkedIn = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtFacebook":
+                    language.AssaDraw.DrawClipArtFacebook = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtX":
+                    language.AssaDraw.DrawClipArtX = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtTikTok":
+                    language.AssaDraw.DrawClipArtTikTok = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtClosedCaptions":
+                    language.AssaDraw.DrawClipArtClosedCaptions = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtSpeakerLabel":
+                    language.AssaDraw.DrawClipArtSpeakerLabel = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtTranslation":
+                    language.AssaDraw.DrawClipArtTranslation = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtSignLanguage":
+                    language.AssaDraw.DrawClipArtSignLanguage = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtAi":
+                    language.AssaDraw.DrawClipArtAi = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtHeadphones":
+                    language.AssaDraw.DrawClipArtHeadphones = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtYummy":
+                    language.AssaDraw.DrawClipArtYummy = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtDrooling":
+                    language.AssaDraw.DrawClipArtDrooling = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtDisgusted":
+                    language.AssaDraw.DrawClipArtDisgusted = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtTooSpicy":
+                    language.AssaDraw.DrawClipArtTooSpicy = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtChefsKiss":
+                    language.AssaDraw.DrawClipArtChefsKiss = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtLoveIt":
+                    language.AssaDraw.DrawClipArtLoveIt = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtStarRating":
+                    language.AssaDraw.DrawClipArtStarRating = reader.Value;
+                    break;
+                case "AssaDraw/DrawAnimation":
+                    language.AssaDraw.DrawAnimation = reader.Value;
+                    break;
+                case "AssaDraw/DrawAnimationIn":
+                    language.AssaDraw.DrawAnimationIn = reader.Value;
+                    break;
+                case "AssaDraw/DrawAnimationOut":
+                    language.AssaDraw.DrawAnimationOut = reader.Value;
+                    break;
+                case "AssaDraw/DrawAnimationFade":
+                    language.AssaDraw.DrawAnimationFade = reader.Value;
+                    break;
+                case "AssaDraw/DrawAnimationPop":
+                    language.AssaDraw.DrawAnimationPop = reader.Value;
+                    break;
+                case "AssaDraw/DrawAnimationZoom":
+                    language.AssaDraw.DrawAnimationZoom = reader.Value;
+                    break;
+                case "AssaDraw/DrawAnimationSpin":
+                    language.AssaDraw.DrawAnimationSpin = reader.Value;
+                    break;
+                case "AssaDraw/DrawAnimationFromLeft":
+                    language.AssaDraw.DrawAnimationFromLeft = reader.Value;
+                    break;
+                case "AssaDraw/DrawAnimationFromRight":
+                    language.AssaDraw.DrawAnimationFromRight = reader.Value;
+                    break;
+                case "AssaDraw/DrawAnimationFromTop":
+                    language.AssaDraw.DrawAnimationFromTop = reader.Value;
+                    break;
+                case "AssaDraw/DrawAnimationFromBottom":
+                    language.AssaDraw.DrawAnimationFromBottom = reader.Value;
+                    break;
+                case "AssaDraw/DrawAnimationToLeft":
+                    language.AssaDraw.DrawAnimationToLeft = reader.Value;
+                    break;
+                case "AssaDraw/DrawAnimationToRight":
+                    language.AssaDraw.DrawAnimationToRight = reader.Value;
+                    break;
+                case "AssaDraw/DrawAnimationToTop":
+                    language.AssaDraw.DrawAnimationToTop = reader.Value;
+                    break;
+                case "AssaDraw/DrawAnimationToBottom":
+                    language.AssaDraw.DrawAnimationToBottom = reader.Value;
+                    break;
+                case "AssaDraw/DrawAnimationPlay":
+                    language.AssaDraw.DrawAnimationPlay = reader.Value;
+                    break;
+                case "AssaDraw/DrawAnimationStop":
+                    language.AssaDraw.DrawAnimationStop = reader.Value;
+                    break;
+                case "AssaDraw/DrawAnimationLayerHint":
+                    language.AssaDraw.DrawAnimationLayerHint = reader.Value;
+                    break;
+                case "AssaDraw/DrawAnimationLoop":
+                    language.AssaDraw.DrawAnimationLoop = reader.Value;
+                    break;
+                case "AssaDraw/DrawAnimationPulse":
+                    language.AssaDraw.DrawAnimationPulse = reader.Value;
+                    break;
+                case "AssaDraw/DrawAnimationBlink":
+                    language.AssaDraw.DrawAnimationBlink = reader.Value;
+                    break;
+                case "AssaDraw/DrawAnimationBounce":
+                    language.AssaDraw.DrawAnimationBounce = reader.Value;
+                    break;
+                case "AssaDraw/DrawAnimationShake":
+                    language.AssaDraw.DrawAnimationShake = reader.Value;
+                    break;
+                case "AssaDraw/DrawAnimationShakeHorizontal":
+                    language.AssaDraw.DrawAnimationShakeHorizontal = reader.Value;
+                    break;
+                case "AssaDraw/DrawAnimationSwing":
+                    language.AssaDraw.DrawAnimationSwing = reader.Value;
+                    break;
+                case "AssaDraw/DrawAnimationFlip":
+                    language.AssaDraw.DrawAnimationFlip = reader.Value;
+                    break;
+                case "AssaDraw/DrawAnimationLoopBlocked":
+                    language.AssaDraw.DrawAnimationLoopBlocked = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtLoadingSpinner":
+                    language.AssaDraw.DrawClipArtLoadingSpinner = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtRec":
+                    language.AssaDraw.DrawClipArtRec = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtRingingPhone":
+                    language.AssaDraw.DrawClipArtRingingPhone = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtBeatingHeart":
+                    language.AssaDraw.DrawClipArtBeatingHeart = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtBouncingArrow":
+                    language.AssaDraw.DrawClipArtBouncingArrow = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtRingingBell":
+                    language.AssaDraw.DrawClipArtRingingBell = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtPointingHand":
+                    language.AssaDraw.DrawClipArtPointingHand = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtWiFi":
+                    language.AssaDraw.DrawClipArtWiFi = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtTwinklingStar":
+                    language.AssaDraw.DrawClipArtTwinklingStar = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtAlarmClock":
+                    language.AssaDraw.DrawClipArtAlarmClock = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtHourglass":
+                    language.AssaDraw.DrawClipArtHourglass = reader.Value;
+                    break;
+                case "AssaDraw/DrawClipArtIdea":
+                    language.AssaDraw.DrawClipArtIdea = reader.Value;
+                    break;
+                case "AssaDraw/DrawCategoryMyShapes":
+                    language.AssaDraw.DrawCategoryMyShapes = reader.Value;
+                    break;
+                case "AssaDraw/DrawShapeSpeechBubble":
+                    language.AssaDraw.DrawShapeSpeechBubble = reader.Value;
+                    break;
+                case "AssaDraw/DrawShapeSpeechBubbleRight":
+                    language.AssaDraw.DrawShapeSpeechBubbleRight = reader.Value;
+                    break;
+                case "AssaDraw/DrawShapeSpeechBubbleUp":
+                    language.AssaDraw.DrawShapeSpeechBubbleUp = reader.Value;
+                    break;
+                case "AssaDraw/DrawShapeOvalBubble":
+                    language.AssaDraw.DrawShapeOvalBubble = reader.Value;
+                    break;
+                case "AssaDraw/DrawShapeBoxBubble":
+                    language.AssaDraw.DrawShapeBoxBubble = reader.Value;
+                    break;
+                case "AssaDraw/DrawShapeThoughtBubble":
+                    language.AssaDraw.DrawShapeThoughtBubble = reader.Value;
+                    break;
+                case "AssaDraw/DrawShapeShoutBubble":
+                    language.AssaDraw.DrawShapeShoutBubble = reader.Value;
+                    break;
+                case "AssaDraw/DrawShapeCaptionBox":
+                    language.AssaDraw.DrawShapeCaptionBox = reader.Value;
+                    break;
+                case "AssaDraw/DrawShapeSpeechBubbleSide":
+                    language.AssaDraw.DrawShapeSpeechBubbleSide = reader.Value;
+                    break;
+                case "AssaDraw/DrawShapeRoundBubble":
+                    language.AssaDraw.DrawShapeRoundBubble = reader.Value;
+                    break;
+                case "AssaDraw/DrawShapePillBubble":
+                    language.AssaDraw.DrawShapePillBubble = reader.Value;
+                    break;
+                case "AssaDraw/DrawShapeScreamBubble":
+                    language.AssaDraw.DrawShapeScreamBubble = reader.Value;
+                    break;
+                case "AssaDraw/DrawShapeArrow":
+                    language.AssaDraw.DrawShapeArrow = reader.Value;
+                    break;
+                case "AssaDraw/DrawShapeDoubleArrow":
+                    language.AssaDraw.DrawShapeDoubleArrow = reader.Value;
+                    break;
+                case "AssaDraw/DrawShapeChevron":
+                    language.AssaDraw.DrawShapeChevron = reader.Value;
+                    break;
+                case "AssaDraw/DrawShapeCurvedArrow":
+                    language.AssaDraw.DrawShapeCurvedArrow = reader.Value;
+                    break;
+                case "AssaDraw/DrawShapeRepeatArrow":
+                    language.AssaDraw.DrawShapeRepeatArrow = reader.Value;
+                    break;
+                case "AssaDraw/DrawShapeUTurnArrow":
+                    language.AssaDraw.DrawShapeUTurnArrow = reader.Value;
+                    break;
+                case "AssaDraw/DrawShapeRoundedRectangle":
+                    language.AssaDraw.DrawShapeRoundedRectangle = reader.Value;
+                    break;
+                case "AssaDraw/DrawShapeTriangle":
+                    language.AssaDraw.DrawShapeTriangle = reader.Value;
+                    break;
+                case "AssaDraw/DrawShapeDiamond":
+                    language.AssaDraw.DrawShapeDiamond = reader.Value;
+                    break;
+                case "AssaDraw/DrawShapePentagon":
+                    language.AssaDraw.DrawShapePentagon = reader.Value;
+                    break;
+                case "AssaDraw/DrawShapeHexagon":
+                    language.AssaDraw.DrawShapeHexagon = reader.Value;
+                    break;
+                case "AssaDraw/DrawShapeOctagon":
+                    language.AssaDraw.DrawShapeOctagon = reader.Value;
+                    break;
+                case "AssaDraw/DrawShapeStar":
+                    language.AssaDraw.DrawShapeStar = reader.Value;
+                    break;
+                case "AssaDraw/DrawShapeRing":
+                    language.AssaDraw.DrawShapeRing = reader.Value;
+                    break;
+                case "AssaDraw/DrawShapePlus":
+                    language.AssaDraw.DrawShapePlus = reader.Value;
+                    break;
+                case "AssaDraw/DrawShapeBanner":
+                    language.AssaDraw.DrawShapeBanner = reader.Value;
+                    break;
+                case "AssaDraw/DrawShapeHalfCircle":
+                    language.AssaDraw.DrawShapeHalfCircle = reader.Value;
+                    break;
+                case "AssaDraw/DrawShapeTeardrop":
+                    language.AssaDraw.DrawShapeTeardrop = reader.Value;
+                    break;
+                case "AssaDraw/DrawShapeHeart":
+                    language.AssaDraw.DrawShapeHeart = reader.Value;
+                    break;
+                case "AssaDraw/DrawShapeCheck":
+                    language.AssaDraw.DrawShapeCheck = reader.Value;
+                    break;
+                case "AssaDraw/DrawShapeMusicNote":
+                    language.AssaDraw.DrawShapeMusicNote = reader.Value;
+                    break;
+                case "AssaDraw/DrawShapeMusicNotes":
+                    language.AssaDraw.DrawShapeMusicNotes = reader.Value;
+                    break;
+                case "AssaDraw/DrawShapeLightning":
+                    language.AssaDraw.DrawShapeLightning = reader.Value;
+                    break;
+                case "AssaDraw/DrawShapeCloud":
+                    language.AssaDraw.DrawShapeCloud = reader.Value;
+                    break;
+                case "AssaDraw/DrawShapeMoon":
+                    language.AssaDraw.DrawShapeMoon = reader.Value;
+                    break;
+                case "AssaDraw/DrawShapeBadge":
+                    language.AssaDraw.DrawShapeBadge = reader.Value;
+                    break;
+                case "AssaDraw/DrawShapeSpeaker":
+                    language.AssaDraw.DrawShapeSpeaker = reader.Value;
+                    break;
+                case "AssaDraw/DrawShapeCross":
+                    language.AssaDraw.DrawShapeCross = reader.Value;
+                    break;
+                case "AssaDraw/DrawShapeSmiley":
+                    language.AssaDraw.DrawShapeSmiley = reader.Value;
+                    break;
+                case "AssaDraw/DrawShapeSadSmiley":
+                    language.AssaDraw.DrawShapeSadSmiley = reader.Value;
+                    break;
+                case "AssaDraw/DrawBackgroundVideoFrame":
+                    language.AssaDraw.DrawBackgroundVideoFrame = reader.Value;
+                    break;
+                case "AssaDraw/DrawBackgroundVideoFrameAt":
+                    language.AssaDraw.DrawBackgroundVideoFrameAt = reader.Value;
+                    break;
+                case "AssaDraw/DrawBackgroundImage":
+                    language.AssaDraw.DrawBackgroundImage = reader.Value;
+                    break;
+                case "AssaDraw/DrawBackgroundNone":
+                    language.AssaDraw.DrawBackgroundNone = reader.Value;
+                    break;
+                case "AssaDraw/DrawBackgroundStretch":
+                    language.AssaDraw.DrawBackgroundStretch = reader.Value;
+                    break;
+                case "AssaDraw/DrawBackgroundOpacity":
+                    language.AssaDraw.DrawBackgroundOpacity = reader.Value;
+                    break;
+                case "AssaDraw/DrawBackgroundVideoFrameFailed":
+                    language.AssaDraw.DrawBackgroundVideoFrameFailed = reader.Value;
+                    break;
+                case "AssaDraw/DrawConvertToLine":
+                    language.AssaDraw.DrawConvertToLine = reader.Value;
+                    break;
+                case "AssaDraw/DrawConvertShapeToCurves":
+                    language.AssaDraw.DrawConvertShapeToCurves = reader.Value;
+                    break;
+                case "AssaDraw/DrawConvertShapeToLines":
+                    language.AssaDraw.DrawConvertShapeToLines = reader.Value;
+                    break;
+                case "AssaDraw/DrawRotateCounterClockwise":
+                    language.AssaDraw.DrawRotateCounterClockwise = reader.Value;
+                    break;
+                case "AssaDraw/DrawSvgImages":
+                    language.AssaDraw.DrawSvgImages = reader.Value;
+                    break;
+                case "AssaDraw/DrawSvgNoShapes":
+                    language.AssaDraw.DrawSvgNoShapes = reader.Value;
+                    break;
+                case "AssaDraw/DrawTextTool":
+                    language.AssaDraw.DrawTextTool = reader.Value;
+                    break;
+                case "AssaDraw/DrawDefaultText":
+                    language.AssaDraw.DrawDefaultText = reader.Value;
+                    break;
+                case "AssaDraw/DrawShrinkToFit":
+                    language.AssaDraw.DrawShrinkToFit = reader.Value;
+                    break;
+                case "AssaDraw/DrawTextBox":
+                    language.AssaDraw.DrawTextBox = reader.Value;
+                    break;
+                case "AssaDraw/DrawDiscardChanges":
+                    language.AssaDraw.DrawDiscardChanges = reader.Value;
+                    break;
+                case "AssaDraw/DrawColorPickerToolName":
+                    language.AssaDraw.DrawColorPickerToolName = reader.Value;
+                    break;
+                case "AssaDraw/DrawOpenDrawing":
+                    language.AssaDraw.DrawOpenDrawing = reader.Value;
+                    break;
+                case "AssaDraw/DrawSaveDrawing":
+                    language.AssaDraw.DrawSaveDrawing = reader.Value;
+                    break;
+                case "AssaDraw/DrawDrawingFiles":
+                    language.AssaDraw.DrawDrawingFiles = reader.Value;
+                    break;
+                case "AssaDraw/DrawAssFiles":
+                    language.AssaDraw.DrawAssFiles = reader.Value;
+                    break;
+                case "AssaDraw/DrawPositionXY":
+                    language.AssaDraw.DrawPositionXY = reader.Value;
+                    break;
+                case "AssaDraw/DrawXShapes":
+                    language.AssaDraw.DrawXShapes = reader.Value;
+                    break;
+                case "AssaDraw/DrawXPoints":
+                    language.AssaDraw.DrawXPoints = reader.Value;
+                    break;
+                case "AssaDraw/DrawShapeXDraw":
+                    language.AssaDraw.DrawShapeXDraw = reader.Value;
+                    break;
+                case "AssaDraw/DrawShapeXErase":
+                    language.AssaDraw.DrawShapeXErase = reader.Value;
+                    break;
+                case "AssaDraw/DrawGroup":
+                    language.AssaDraw.DrawGroup = reader.Value;
+                    break;
+                case "AssaDraw/DrawUngroup":
+                    language.AssaDraw.DrawUngroup = reader.Value;
+                    break;
+                case "AssaDraw/DrawGroupX":
+                    language.AssaDraw.DrawGroupX = reader.Value;
                     break;
                 case "AssaResolutionChanger/Title":
                     language.AssaResolutionChanger.Title = reader.Value;

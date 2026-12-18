@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Language Name="English">
   <General>
     <Title>Subtitle Edit</Title>
@@ -387,6 +387,240 @@ Note: Do check free disk space.</WaveFileMalformed>
     <AdvancedEffectWordSpacing>Word spacing</AdvancedEffectWordSpacing>
     <AdvancedEffectWordSpacingDescription>Increases spacing between words using the \fsp tag for better readability</AdvancedEffectWordSpacingDescription>
   </AssaAdvancedEffect>
+  <AssaDraw>
+    <AssaDraw>ASSA Draw</AssaDraw>
+    <DrawSelectTool>Select and move shapes</DrawSelectTool>
+    <DrawUseShapeForErase>Use shape for erase (iclip)</DrawUseShapeForErase>
+    <DrawLineTool>Line tool</DrawLineTool>
+    <DrawBezierTool>Bezier curve</DrawBezierTool>
+    <DrawRectangleTool>Rectangle</DrawRectangleTool>
+    <DrawCircleTool>Circle</DrawCircleTool>
+    <DrawCloseShape>Close Shape (F8/Enter)</DrawCloseShape>
+    <DrawDeleteShape>Delete Shape (Del)</DrawDeleteShape>
+    <DrawChangeLayer>Change Layer</DrawChangeLayer>
+    <DrawClearAll>Clear All (Ctrl+N)</DrawClearAll>
+    <DrawZoomIn>Zoom In (Ctrl++)</DrawZoomIn>
+    <DrawZoomOut>Zoom Out (Ctrl+-)</DrawZoomOut>
+    <DrawResetView>Reset View (Ctrl+0)</DrawResetView>
+    <DrawToggleGrid>Toggle Grid (Ctrl+&#x27;)</DrawToggleGrid>
+    <DrawTogglePreview>Toggle preview (F9)</DrawTogglePreview>
+    <DrawPreviewFailed>Preview failed - ffmpeg with libass (subtitles filter) is required</DrawPreviewFailed>
+    <DrawCopyToClipboard>Copy to Clipboard (Ctrl+C)</DrawCopyToClipboard>
+    <DrawShapes>Shapes</DrawShapes>
+    <DrawSelectedPoint>Selected point</DrawSelectedPoint>
+    <DrawSelectedShape>Selected shape</DrawSelectedShape>
+    <DrawSelectedLayer>Selected layer</DrawSelectedLayer>
+    <DrawToolX>Tool: {0}</DrawToolX>
+    <DrawHelpText>Click to add points • Right-click for options • Select tool: drag handles to scale/rotate (Shift = keep ratio/15°) • Enter/F8 to close shape • Shift+drag or middle mouse to pan • Ctrl+Scroll to zoom</DrawHelpText>
+    <DrawMoveToLayer>Move to layer</DrawMoveToLayer>
+    <DrawFlipHorizontal>Flip horizontally</DrawFlipHorizontal>
+    <DrawFlipVertical>Flip vertically</DrawFlipVertical>
+    <DrawHideShape>Hide shape</DrawHideShape>
+    <DrawShowShape>Show shape</DrawShowShape>
+    <DrawHideLayer>Hide layer</DrawHideLayer>
+    <DrawShowLayer>Show layer</DrawShowLayer>
+    <DrawDeleteLayer>Delete layer</DrawDeleteLayer>
+    <DrawDeletePoint>Delete point</DrawDeletePoint>
+    <DrawCancelDrawing>Cancel drawing</DrawCancelDrawing>
+    <DrawLayerX>Layer {0}</DrawLayerX>
+    <DrawImportSvg>Import SVG image...</DrawImportSvg>
+    <DrawRotateClockwise>Rotate 90° clockwise</DrawRotateClockwise>
+    <DrawConvertToCurve>Convert segment to curve</DrawConvertToCurve>
+    <DrawZoom>Zoom</DrawZoom>
+    <DrawShapeTool>Shape tool</DrawShapeTool>
+    <DrawColorPickerTool>Pick color from a shape or the background</DrawColorPickerTool>
+    <DrawShapeLibrary>Shape library</DrawShapeLibrary>
+    <DrawShapeLibraryHint>Drag on the canvas to place a shape, or click for the default size. Shift keeps its proportions.</DrawShapeLibraryHint>
+    <DrawAddToLibrary>Add to shape library...</DrawAddToLibrary>
+    <DrawRemoveFromLibrary>Remove from shape library</DrawRemoveFromLibrary>
+    <DrawShapeName>Shape name</DrawShapeName>
+    <DrawCategorySpeechBubbles>Speech bubbles</DrawCategorySpeechBubbles>
+    <DrawCategoryArrows>Arrows</DrawCategoryArrows>
+    <DrawCategoryBasicShapes>Basic shapes</DrawCategoryBasicShapes>
+    <DrawCategorySymbols>Symbols</DrawCategorySymbols>
+    <DrawCategoryClipArt>Clip art</DrawCategoryClipArt>
+    <DrawCategoryAnimatedClipArt>Animated clip art</DrawCategoryAnimatedClipArt>
+    <DrawClipArtRedHeart>Red heart</DrawClipArtRedHeart>
+    <DrawClipArtAngerMark>Anger mark</DrawClipArtAngerMark>
+    <DrawClipArtSweatDrop>Sweat drop</DrawClipArtSweatDrop>
+    <DrawClipArtSparkles>Sparkles</DrawClipArtSparkles>
+    <DrawClipArtBlush>Blush</DrawClipArtBlush>
+    <DrawClipArtSurpriseLines>Surprise lines</DrawClipArtSurpriseLines>
+    <DrawClipArtBamBurst>Bam! burst</DrawClipArtBamBurst>
+    <DrawClipArtZzz>Zzz</DrawClipArtZzz>
+    <DrawClipArtSun>Sun</DrawClipArtSun>
+    <DrawClipArtFlame>Flame</DrawClipArtFlame>
+    <DrawClipArtLightBulb>Light bulb</DrawClipArtLightBulb>
+    <DrawClipArtLightningBolt>Lightning bolt</DrawClipArtLightningBolt>
+    <DrawClipArtColoredMusicNotes>Colored music notes</DrawClipArtColoredMusicNotes>
+    <DrawClipArtPhone>Phone</DrawClipArtPhone>
+    <DrawClipArtQuestionMark>Question mark</DrawClipArtQuestionMark>
+    <DrawClipArtExclamationMark>Exclamation mark</DrawClipArtExclamationMark>
+    <DrawClipArtGreenCheck>Green check</DrawClipArtGreenCheck>
+    <DrawClipArtRedCross>Red cross</DrawClipArtRedCross>
+    <DrawClipArtThumbsUp>Thumbs up</DrawClipArtThumbsUp>
+    <DrawClipArtGoldStar>Gold star</DrawClipArtGoldStar>
+    <DrawClipArtBrokenHeart>Broken heart</DrawClipArtBrokenHeart>
+    <DrawClipArtGhost>Ghost</DrawClipArtGhost>
+    <DrawClipArtSkull>Skull</DrawClipArtSkull>
+    <DrawClipArtSnowflake>Snowflake</DrawClipArtSnowflake>
+    <DrawClipArtMoonAndStars>Moon and stars</DrawClipArtMoonAndStars>
+    <DrawClipArtRainCloud>Rain cloud</DrawClipArtRainCloud>
+    <DrawClipArtBomb>Bomb</DrawClipArtBomb>
+    <DrawClipArtGift>Gift</DrawClipArtGift>
+    <DrawClipArtCrown>Crown</DrawClipArtCrown>
+    <DrawClipArtClock>Clock</DrawClipArtClock>
+    <DrawClipArtClapperboard>Clapperboard</DrawClipArtClapperboard>
+    <DrawClipArtMicrophone>Microphone</DrawClipArtMicrophone>
+    <DrawClipArtWarningSign>Warning sign</DrawClipArtWarningSign>
+    <DrawClipArtNoEntry>No entry</DrawClipArtNoEntry>
+    <DrawClipArtPopcorn>Popcorn</DrawClipArtPopcorn>
+    <DrawClipArtCoffeeCup>Coffee cup</DrawClipArtCoffeeCup>
+    <DrawClipArtRainbow>Rainbow</DrawClipArtRainbow>
+    <DrawClipArtTrophy>Trophy</DrawClipArtTrophy>
+    <DrawClipArtRocket>Rocket</DrawClipArtRocket>
+    <DrawClipArtBalloon>Balloon</DrawClipArtBalloon>
+    <DrawClipArtCamera>Camera</DrawClipArtCamera>
+    <DrawClipArtPartyPopper>Party popper</DrawClipArtPartyPopper>
+    <DrawClipArtPizzaSlice>Pizza slice</DrawClipArtPizzaSlice>
+    <DrawClipArtIceCream>Ice cream</DrawClipArtIceCream>
+    <DrawClipArtUmbrella>Umbrella</DrawClipArtUmbrella>
+    <DrawClipArtCatFace>Cat face</DrawClipArtCatFace>
+    <DrawClipArtKey>Key</DrawClipArtKey>
+    <DrawClipArtChristmasTree>Christmas tree</DrawClipArtChristmasTree>
+    <DrawClipArtYouTube>YouTube</DrawClipArtYouTube>
+    <DrawClipArtInstagram>Instagram</DrawClipArtInstagram>
+    <DrawClipArtLinkedIn>LinkedIn</DrawClipArtLinkedIn>
+    <DrawClipArtFacebook>Facebook</DrawClipArtFacebook>
+    <DrawClipArtX>X</DrawClipArtX>
+    <DrawClipArtTikTok>TikTok</DrawClipArtTikTok>
+    <DrawClipArtClosedCaptions>Closed captions</DrawClipArtClosedCaptions>
+    <DrawClipArtSpeakerLabel>Speaker</DrawClipArtSpeakerLabel>
+    <DrawClipArtTranslation>Translation</DrawClipArtTranslation>
+    <DrawClipArtSignLanguage>Sign language</DrawClipArtSignLanguage>
+    <DrawClipArtAi>AI</DrawClipArtAi>
+    <DrawClipArtHeadphones>Headphones</DrawClipArtHeadphones>
+    <DrawClipArtYummy>Yummy</DrawClipArtYummy>
+    <DrawClipArtDrooling>Drooling</DrawClipArtDrooling>
+    <DrawClipArtDisgusted>Disgusted</DrawClipArtDisgusted>
+    <DrawClipArtTooSpicy>Too spicy</DrawClipArtTooSpicy>
+    <DrawClipArtChefsKiss>Chef&#x27;s kiss</DrawClipArtChefsKiss>
+    <DrawClipArtLoveIt>Love it</DrawClipArtLoveIt>
+    <DrawClipArtStarRating>{0} of 5 stars</DrawClipArtStarRating>
+    <DrawAnimation>Animation</DrawAnimation>
+    <DrawAnimationIn>In</DrawAnimationIn>
+    <DrawAnimationOut>Out</DrawAnimationOut>
+    <DrawAnimationFade>Fade</DrawAnimationFade>
+    <DrawAnimationPop>Pop</DrawAnimationPop>
+    <DrawAnimationZoom>Zoom</DrawAnimationZoom>
+    <DrawAnimationSpin>Spin</DrawAnimationSpin>
+    <DrawAnimationFromLeft>From left</DrawAnimationFromLeft>
+    <DrawAnimationFromRight>From right</DrawAnimationFromRight>
+    <DrawAnimationFromTop>From top</DrawAnimationFromTop>
+    <DrawAnimationFromBottom>From bottom</DrawAnimationFromBottom>
+    <DrawAnimationToLeft>To left</DrawAnimationToLeft>
+    <DrawAnimationToRight>To right</DrawAnimationToRight>
+    <DrawAnimationToTop>To top</DrawAnimationToTop>
+    <DrawAnimationToBottom>To bottom</DrawAnimationToBottom>
+    <DrawAnimationPlay>Play animation</DrawAnimationPlay>
+    <DrawAnimationStop>Stop animation</DrawAnimationStop>
+    <DrawAnimationLayerHint>Applies to the whole layer (one subtitle line); a group moves as one.</DrawAnimationLayerHint>
+    <DrawAnimationLoop>Loop</DrawAnimationLoop>
+    <DrawAnimationPulse>Pulse</DrawAnimationPulse>
+    <DrawAnimationBlink>Blink</DrawAnimationBlink>
+    <DrawAnimationBounce>Bounce</DrawAnimationBounce>
+    <DrawAnimationShake>Shake</DrawAnimationShake>
+    <DrawAnimationShakeHorizontal>Shake horizontal</DrawAnimationShakeHorizontal>
+    <DrawAnimationSwing>Swing</DrawAnimationSwing>
+    <DrawAnimationFlip>Flip</DrawAnimationFlip>
+    <DrawAnimationLoopBlocked>This loop turns around another point than the in/out effect, so it is left out.</DrawAnimationLoopBlocked>
+    <DrawClipArtLoadingSpinner>Loading spinner</DrawClipArtLoadingSpinner>
+    <DrawClipArtRec>REC</DrawClipArtRec>
+    <DrawClipArtRingingPhone>Ringing phone</DrawClipArtRingingPhone>
+    <DrawClipArtBeatingHeart>Beating heart</DrawClipArtBeatingHeart>
+    <DrawClipArtBouncingArrow>Bouncing arrow</DrawClipArtBouncingArrow>
+    <DrawClipArtRingingBell>Ringing bell</DrawClipArtRingingBell>
+    <DrawClipArtPointingHand>Pointing hand</DrawClipArtPointingHand>
+    <DrawClipArtWiFi>Wi-Fi</DrawClipArtWiFi>
+    <DrawClipArtTwinklingStar>Twinkling star</DrawClipArtTwinklingStar>
+    <DrawClipArtAlarmClock>Alarm clock</DrawClipArtAlarmClock>
+    <DrawClipArtHourglass>Hourglass</DrawClipArtHourglass>
+    <DrawClipArtIdea>Idea</DrawClipArtIdea>
+    <DrawCategoryMyShapes>My shapes</DrawCategoryMyShapes>
+    <DrawShapeSpeechBubble>Speech bubble</DrawShapeSpeechBubble>
+    <DrawShapeSpeechBubbleRight>Speech bubble, tail right</DrawShapeSpeechBubbleRight>
+    <DrawShapeSpeechBubbleUp>Speech bubble, tail up</DrawShapeSpeechBubbleUp>
+    <DrawShapeOvalBubble>Oval speech bubble</DrawShapeOvalBubble>
+    <DrawShapeBoxBubble>Box speech bubble</DrawShapeBoxBubble>
+    <DrawShapeThoughtBubble>Thought bubble</DrawShapeThoughtBubble>
+    <DrawShapeShoutBubble>Shout bubble</DrawShapeShoutBubble>
+    <DrawShapeCaptionBox>Caption box</DrawShapeCaptionBox>
+    <DrawShapeSpeechBubbleSide>Speech bubble, tail left side</DrawShapeSpeechBubbleSide>
+    <DrawShapeRoundBubble>Round bubble</DrawShapeRoundBubble>
+    <DrawShapePillBubble>Pill bubble</DrawShapePillBubble>
+    <DrawShapeScreamBubble>Scream bubble</DrawShapeScreamBubble>
+    <DrawShapeArrow>Arrow</DrawShapeArrow>
+    <DrawShapeDoubleArrow>Double arrow</DrawShapeDoubleArrow>
+    <DrawShapeChevron>Chevron</DrawShapeChevron>
+    <DrawShapeCurvedArrow>Curved arrow</DrawShapeCurvedArrow>
+    <DrawShapeRepeatArrow>Repeat arrow</DrawShapeRepeatArrow>
+    <DrawShapeUTurnArrow>U-turn arrow</DrawShapeUTurnArrow>
+    <DrawShapeRoundedRectangle>Rounded rectangle</DrawShapeRoundedRectangle>
+    <DrawShapeTriangle>Triangle</DrawShapeTriangle>
+    <DrawShapeDiamond>Diamond</DrawShapeDiamond>
+    <DrawShapePentagon>Pentagon</DrawShapePentagon>
+    <DrawShapeHexagon>Hexagon</DrawShapeHexagon>
+    <DrawShapeOctagon>Octagon</DrawShapeOctagon>
+    <DrawShapeStar>Star</DrawShapeStar>
+    <DrawShapeRing>Ring</DrawShapeRing>
+    <DrawShapePlus>Plus</DrawShapePlus>
+    <DrawShapeBanner>Banner</DrawShapeBanner>
+    <DrawShapeHalfCircle>Half circle</DrawShapeHalfCircle>
+    <DrawShapeTeardrop>Teardrop</DrawShapeTeardrop>
+    <DrawShapeHeart>Heart</DrawShapeHeart>
+    <DrawShapeCheck>Check mark</DrawShapeCheck>
+    <DrawShapeMusicNote>Music note</DrawShapeMusicNote>
+    <DrawShapeMusicNotes>Music notes</DrawShapeMusicNotes>
+    <DrawShapeLightning>Lightning</DrawShapeLightning>
+    <DrawShapeCloud>Cloud</DrawShapeCloud>
+    <DrawShapeMoon>Moon</DrawShapeMoon>
+    <DrawShapeBadge>Badge</DrawShapeBadge>
+    <DrawShapeSpeaker>Speaker</DrawShapeSpeaker>
+    <DrawShapeCross>Cross</DrawShapeCross>
+    <DrawShapeSmiley>Smiley</DrawShapeSmiley>
+    <DrawShapeSadSmiley>Sad smiley</DrawShapeSadSmiley>
+    <DrawBackgroundVideoFrame>Video frame (current position)</DrawBackgroundVideoFrame>
+    <DrawBackgroundVideoFrameAt>Video frame at...</DrawBackgroundVideoFrameAt>
+    <DrawBackgroundImage>Image file...</DrawBackgroundImage>
+    <DrawBackgroundNone>No background</DrawBackgroundNone>
+    <DrawBackgroundStretch>Stretch image to canvas</DrawBackgroundStretch>
+    <DrawBackgroundOpacity>Background opacity</DrawBackgroundOpacity>
+    <DrawBackgroundVideoFrameFailed>Could not get a video frame at {0}.</DrawBackgroundVideoFrameFailed>
+    <DrawConvertToLine>Convert segment to line</DrawConvertToLine>
+    <DrawConvertShapeToCurves>Convert all lines to curves</DrawConvertShapeToCurves>
+    <DrawConvertShapeToLines>Convert all curves to lines</DrawConvertShapeToLines>
+    <DrawRotateCounterClockwise>Rotate 90° counter-clockwise</DrawRotateCounterClockwise>
+    <DrawSvgImages>SVG images</DrawSvgImages>
+    <DrawSvgNoShapes>No filled shapes or strokes found in the SVG file.</DrawSvgNoShapes>
+    <DrawTextTool>Text tool</DrawTextTool>
+    <DrawDefaultText>Text</DrawDefaultText>
+    <DrawShrinkToFit>Shrink to fit</DrawShrinkToFit>
+    <DrawTextBox>Text box</DrawTextBox>
+    <DrawDiscardChanges>The drawing has been changed.&quot; + System.Environment.NewLine + &quot;Discard the changes?</DrawDiscardChanges>
+    <DrawColorPickerToolName>Color picker</DrawColorPickerToolName>
+    <DrawOpenDrawing>Open ASSA drawing</DrawOpenDrawing>
+    <DrawSaveDrawing>Save ASSA drawing</DrawSaveDrawing>
+    <DrawDrawingFiles>ASSA drawing files</DrawDrawingFiles>
+    <DrawAssFiles>ASS files</DrawAssFiles>
+    <DrawPositionXY>Position: {0}, {1}</DrawPositionXY>
+    <DrawXShapes>{0} shapes</DrawXShapes>
+    <DrawXPoints>{0} points</DrawXPoints>
+    <DrawShapeXDraw>Shape {0} (draw)</DrawShapeXDraw>
+    <DrawShapeXErase>Shape {0} (erase)</DrawShapeXErase>
+    <DrawGroup>Group (Ctrl+G)</DrawGroup>
+    <DrawUngroup>Ungroup (Ctrl+Shift+G)</DrawUngroup>
+    <DrawGroupX>Group {0}</DrawGroupX>
+  </AssaDraw>
   <AssaResolutionChanger>
     <Title>Change ASSA script resolution</Title>
     <SourceVideoRes>Source video resolution</SourceVideoRes>
