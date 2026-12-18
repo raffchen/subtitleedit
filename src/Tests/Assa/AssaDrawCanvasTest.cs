@@ -1,0 +1,218 @@
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Nikse.SubtitleEdit.Controls;
+using Nikse.SubtitleEdit.Core.Assa;
+using System;
+using System.Drawing;
+using System.Linq;
+using System.Reflection;
+using System.Threading;
+using System.Windows.Forms;
+
+namespace Tests.Assa
+{
+    [TestClass]
+    public class AssaDrawCanvasTest
+    {
+        private static void RunSta(Action action)
+        {
+            Exception error = null;
+            var thread = new Thread(() =>
+            {
+                try
+                {
+                    action();
+                }
+                catch (Exception exception)
+                {
+                    error = exception;
+                }
+            });
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            thread.Join();
+            if (error != null)
+            {
+                throw new Exception("STA test failed", error);
+            }
+        }
+
+        private static void MouseDown(AssaDrawCanvas canvas, PointF canvasPoint)
+        {
+            var screen = canvas.ToScreenPoint(canvasPoint);
+            var method = typeof(AssaDrawCanvas).GetMethod("OnMouseDown", BindingFlags.Instance | BindingFlags.NonPublic);
+            method.Invoke(canvas, new object[] { new MouseEventArgs(MouseButtons.Left, 1, (int)Math.Round(screen.X), (int)Math.Round(screen.Y), 0) });
+        }
+
+        private static void MouseMove(AssaDrawCanvas canvas, PointF canvasPoint)
+        {
+            var screen = canvas.ToScreenPoint(canvasPoint);
+            var method = typeof(AssaDrawCanvas).GetMethod("OnMouseMove", BindingFlags.Instance | BindingFlags.NonPublic);
+            method.Invoke(canvas, new object[] { new MouseEventArgs(MouseButtons.Left, 0, (int)Math.Round(screen.X), (int)Math.Round(screen.Y), 0) });
+        }
+
+        private static void MouseUp(AssaDrawCanvas canvas, PointF canvasPoint)
+        {
+            var screen = canvas.ToScreenPoint(canvasPoint);
+            var method = typeof(AssaDrawCanvas).GetMethod("OnMouseUp", BindingFlags.Instance | BindingFlags.NonPublic);
+            method.Invoke(canvas, new object[] { new MouseEventArgs(MouseButtons.Left, 1, (int)Math.Round(screen.X), (int)Math.Round(screen.Y), 0) });
+        }
+
+        private static AssaDrawCanvas MakeCanvas()
+        {
+            var canvas = new AssaDrawCanvas
+            {
+                CanvasWidth = 1000,
+                CanvasHeight = 1000,
+                Size = new Size(600, 600),
+                CurrentTool = DrawingTool.Line,
+                LayerColor = Color.White,
+                CurrentLayer = 0,
+            };
+            canvas.CreateControl();
+            canvas.FitToView();
+            return canvas;
+        }
+
+        [TestMethod]
+        public void LineTool_ClickPointsAndClose_CreatesShape()
+        {
+            RunSta(() =>
+            {
+                using (var canvas = MakeCanvas())
+                {
+                    MouseDown(canvas, new PointF(100, 100));
+                    MouseDown(canvas, new PointF(300, 100));
+                    MouseDown(canvas, new PointF(300, 300));
+                    Assert.AreEqual(0, canvas.Shapes.Count);
+                    Assert.IsNotNull(canvas.ActiveShape);
+                    canvas.CloseShape();
+                    Assert.AreEqual(1, canvas.Shapes.Count);
+                    Assert.AreEqual(3, canvas.Shapes[0].Points.Count);
+                    Assert.AreEqual(1, canvas.SelectedShapes.Count);
+                }
+            });
+        }
+
+        [TestMethod]
+        public void RectangleAndCircleTools_Drag_CreateShapes()
+        {
+            RunSta(() =>
+            {
+                using (var canvas = MakeCanvas())
+                {
+                    canvas.CurrentTool = DrawingTool.Rectangle;
+                    MouseDown(canvas, new PointF(50, 50));
+                    MouseMove(canvas, new PointF(250, 200));
+                    MouseUp(canvas, new PointF(250, 200));
+                    Assert.AreEqual(1, canvas.Shapes.Count);
+                    Assert.AreEqual(4, canvas.Shapes[0].Points.Count);
+                    var bounds = canvas.Shapes[0].GetBounds();
+                    Assert.AreEqual(50, bounds.Left, 1);
+                    Assert.AreEqual(250, bounds.Right, 2);
+
+                    canvas.CurrentTool = DrawingTool.Circle;
+                    MouseDown(canvas, new PointF(400, 300));
+                    MouseMove(canvas, new PointF(600, 500));
+                    MouseUp(canvas, new PointF(600, 500));
+                    Assert.AreEqual(2, canvas.Shapes.Count);
+                    Assert.IsTrue(canvas.Shapes[1].Points.Count >= 13);
+                }
+            });
+        }
+
+        [TestMethod]
+        public void ShapeLibraryAndTextTools_CreateShapes()
+        {
+            RunSta(() =>
+            {
+                using (var canvas = MakeCanvas())
+                {
+                    canvas.InsertShapeItem = ShapeLibrary.BuiltIn.First(x => x.Name == "DrawShapeRoundBubble");
+                    canvas.CurrentTool = DrawingTool.Shape;
+                    MouseDown(canvas, new PointF(100, 100));
+                    MouseMove(canvas, new PointF(500, 400));
+                    MouseUp(canvas, new PointF(500, 400));
+                    Assert.IsTrue(canvas.Shapes.Count >= 1);
+                    Assert.IsTrue(canvas.Shapes.Any(s => s.TextFrame.HasValue));
+                    if (canvas.Shapes.Count > 1)
+                    {
+                        Assert.IsTrue(canvas.Shapes[0].GroupId > 0);
+                    }
+
+                    var requested = false;
+                    canvas.TextEditRequested += (s, e) => requested = true;
+                    canvas.CurrentTool = DrawingTool.Text;
+                    MouseDown(canvas, new PointF(100, 600));
+                    MouseMove(canvas, new PointF(400, 700));
+                    MouseUp(canvas, new PointF(400, 700));
+                    var textBox = canvas.Shapes.First(s => s.IsTextBox);
+                    Assert.AreEqual("Text", textBox.Text);
+                    Assert.AreEqual(100, textBox.GetBounds().Left, 1);
+                    Assert.AreEqual(400, textBox.GetBounds().Right, 1);
+                    Assert.IsTrue(requested);
+                }
+            });
+        }
+
+        [TestMethod]
+        public void SelectTool_MovesAndScalesShape_WithBeforeEditEvent()
+        {
+            RunSta(() =>
+            {
+                using (var canvas = MakeCanvas())
+                {
+                    var shape = AssaDrawDocument.MakeRectangle(100, 100, 200, 100, 0, Color.Red);
+                    canvas.Shapes.Add(shape);
+                    canvas.CurrentTool = DrawingTool.Select;
+
+                    var beforeEdits = 0;
+                    var documentChanges = 0;
+                    canvas.BeforeEdit += (s, e) => beforeEdits++;
+                    canvas.DocumentChanged += (s, e) => documentChanges++;
+
+                    MouseDown(canvas, new PointF(200, 150));
+                    MouseMove(canvas, new PointF(260, 190));
+                    MouseUp(canvas, new PointF(260, 190));
+                    Assert.AreEqual(1, beforeEdits);
+                    Assert.AreEqual(1, documentChanges);
+                    Assert.AreEqual(160, shape.GetBounds().Left, 3);
+                    Assert.AreEqual(140, shape.GetBounds().Top, 3);
+
+                    // Drag the bottom-right handle to scale.
+                    var bounds = shape.GetBounds();
+                    MouseDown(canvas, new PointF(bounds.Right, bounds.Bottom));
+                    MouseMove(canvas, new PointF(bounds.Right + 100, bounds.Bottom + 50));
+                    MouseUp(canvas, new PointF(bounds.Right + 100, bounds.Bottom + 50));
+                    Assert.AreEqual(2, beforeEdits);
+                    Assert.AreEqual(2, documentChanges);
+                    Assert.IsTrue(shape.GetBounds().Right > bounds.Right + 50);
+                }
+            });
+        }
+
+        [TestMethod]
+        public void Canvas_RendersEditingAndAnimationFrames()
+        {
+            RunSta(() =>
+            {
+                using (var canvas = MakeCanvas())
+                {
+                    var shape = AssaDrawDocument.MakeRectangle(100, 100, 200, 100, 0, Color.Red);
+                    shape.OutlineWidth = 2;
+                    shape.Animation = new DrawAnimation { In = DrawAnimationEffect.Fade, Loop = DrawLoopEffect.Pulse, LoopMs = 1000 };
+                    canvas.Shapes.Add(shape);
+                    canvas.LineDurationMs = 2000;
+                    canvas.SelectAll();
+                    using (var bitmap = new Bitmap(canvas.Width, canvas.Height))
+                    {
+                        canvas.DrawToBitmap(bitmap, new Rectangle(0, 0, bitmap.Width, bitmap.Height));
+                        canvas.AnimationTime = 500;
+                        canvas.DrawToBitmap(bitmap, new Rectangle(0, 0, bitmap.Width, bitmap.Height));
+                        canvas.AnimationTime = null;
+                        canvas.DrawToBitmap(bitmap, new Rectangle(0, 0, bitmap.Width, bitmap.Height));
+                    }
+                }
+            });
+        }
+    }
+}
