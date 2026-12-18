@@ -1,4 +1,4 @@
-﻿using System.Windows.Forms;
+using System.Windows.Forms;
 using Nikse.SubtitleEdit.Controls;
 using Nikse.SubtitleEdit.Core.Common;
 
@@ -289,6 +289,7 @@ namespace Nikse.SubtitleEdit.Forms
             this.toolStripMenuItemAssaTools = new System.Windows.Forms.ToolStripMenuItem();
             this.applyCustomStylesToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.applyAdvancedEffectToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.assaDrawToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.setPositionToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.progressBarToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.videoResolutionResamplerToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -2779,6 +2780,7 @@ namespace Nikse.SubtitleEdit.Forms
             this.toolStripMenuItemAssaTools.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.applyCustomStylesToolStripMenuItem,
             this.applyAdvancedEffectToolStripMenuItem,
+            this.assaDrawToolStripMenuItem,
             this.setPositionToolStripMenuItem,
             this.progressBarToolStripMenuItem,
             this.videoResolutionResamplerToolStripMenuItem,
@@ -2801,6 +2803,13 @@ namespace Nikse.SubtitleEdit.Forms
             this.applyAdvancedEffectToolStripMenuItem.Size = new System.Drawing.Size(224, 22);
             this.applyAdvancedEffectToolStripMenuItem.Text = "Apply advanced effect...";
             this.applyAdvancedEffectToolStripMenuItem.Click += new System.EventHandler(this.ApplyAdvancedEffectToolStripMenuItemClick);
+            //
+            // assaDrawToolStripMenuItem
+            //
+            this.assaDrawToolStripMenuItem.Name = "assaDrawToolStripMenuItem";
+            this.assaDrawToolStripMenuItem.Size = new System.Drawing.Size(224, 22);
+            this.assaDrawToolStripMenuItem.Text = "ASSA Draw...";
+            this.assaDrawToolStripMenuItem.Click += new System.EventHandler(this.AssaDrawToolStripMenuItemClick);
             //
             // setPositionToolStripMenuItem
             // 
@@ -6532,6 +6541,7 @@ namespace Nikse.SubtitleEdit.Forms
         private System.Windows.Forms.ToolStripSeparator toolStripSeparatorAssa;
         private System.Windows.Forms.ToolStripMenuItem applyCustomStylesToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem applyAdvancedEffectToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem assaDrawToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem setPositionToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem generateBlankVideoToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem generateVideoWithHardcodedSubtitleToolStripMenuItem;

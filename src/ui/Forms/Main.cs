@@ -1,4 +1,4 @@
-﻿using Nikse.SubtitleEdit.Controls;
+using Nikse.SubtitleEdit.Controls;
 using Nikse.SubtitleEdit.Core.AudioToText;
 using Nikse.SubtitleEdit.Core.AutoTranslate;
 using Nikse.SubtitleEdit.Core.BluRaySup;
@@ -36093,6 +36093,65 @@ namespace Nikse.SubtitleEdit.Forms
                 _subtitle.Header = form.UpdatedSubtitle.Header;
                 _subtitle.Paragraphs.Clear();
                 _subtitle.Paragraphs.AddRange(form.UpdatedSubtitle.Paragraphs);
+                _subtitle.Renumber();
+                SubtitleListview1.Fill(_subtitle, _subtitleOriginal);
+                RestoreSubtitleListviewIndices();
+            }
+        }
+
+        private void AssaDrawToolStripMenuItemClick(object sender, EventArgs e)
+        {
+            if (GetCurrentSubtitleFormat().GetType() != typeof(AdvancedSubStationAlpha))
+            {
+                return;
+            }
+
+            var selectedIndex = SubtitleListview1.SelectedIndices.Count > 0 ? SubtitleListview1.SelectedIndices[0] : -1;
+            var durationMs = selectedIndex >= 0 && selectedIndex < _subtitle.Paragraphs.Count
+                ? Math.Max(100, (int)Math.Round(_subtitle.Paragraphs[selectedIndex].DurationTotalMilliseconds))
+                : 2000;
+
+            using (var form = new AssaDraw(_subtitle, durationMs))
+            {
+                if (form.ShowDialog(this) != DialogResult.OK || form.UpdatedSubtitle == null)
+                {
+                    return;
+                }
+
+                MakeHistoryForUndo(string.Format(_language.BeforeX, LanguageSettings.Current.AssaDraw.AssaDraw));
+                SaveSubtitleListviewIndices();
+                _subtitle.Header = form.UpdatedSubtitle.Header;
+
+                var startMs = 0d;
+                var endMs = (double)durationMs;
+                var insertIndex = _subtitle.Paragraphs.Count;
+                if (selectedIndex >= 0 && selectedIndex < _subtitle.Paragraphs.Count)
+                {
+                    var selected = _subtitle.Paragraphs[selectedIndex];
+                    startMs = selected.StartTime.TotalMilliseconds;
+                    endMs = selected.EndTime.TotalMilliseconds;
+                    insertIndex = selectedIndex + 1;
+                }
+                else if (_subtitle.Paragraphs.Count > 0)
+                {
+                    startMs = _subtitle.Paragraphs[_subtitle.Paragraphs.Count - 1].EndTime.TotalMilliseconds;
+                    endMs = startMs + durationMs;
+                }
+
+                var drawingParagraphs = new List<Paragraph>();
+                foreach (var paragraph in form.UpdatedSubtitle.Paragraphs)
+                {
+                    var copy = new Paragraph(paragraph.Text, startMs, endMs)
+                    {
+                        Layer = paragraph.Layer,
+                        IsComment = paragraph.IsComment,
+                        Extra = paragraph.Extra,
+                        Effect = paragraph.Effect,
+                    };
+                    drawingParagraphs.Add(copy);
+                }
+
+                _subtitle.Paragraphs.InsertRange(insertIndex, drawingParagraphs);
                 _subtitle.Renumber();
                 SubtitleListview1.Fill(_subtitle, _subtitleOriginal);
                 RestoreSubtitleListviewIndices();
