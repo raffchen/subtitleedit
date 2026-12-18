@@ -13,4 +13,12 @@ namespace Nikse.SubtitleEdit.Core.Assa.Effects
 
         List<Paragraph> ApplyEffect(string header, List<Paragraph> subtitles, int width, int height, WavePeakData wavePeaks);
     }
+
+    /// <summary>
+    /// An effect that needs extra styles in the script header (e.g. an opaque-box style).
+    /// </summary>
+    public interface IAdvancedEffectHeaderUpdater
+    {
+        string UpdateHeader(string header, List<Paragraph> subtitles);
+    }
 }
