@@ -19,19 +19,26 @@ namespace Nikse.SubtitleEdit.Core.Assa
 
         public string Name { get; }
         public string Category { get; }
+
+        /// <summary>
+        /// Saved by the user (can be removed); its parts keep their own colors.
+        /// </summary>
+        public AssaDrawShapeDefinition UserShape { get; }
+
         public (float Left, float Top, float Right, float Bottom)? TextArea { get; }
         public bool HasOwnColors { get; }
         public DrawAnimation Animation { get; set; }
         public Color? AnimatedColor { get; set; }
 
-        public ShapeLibraryItem(string name, string category, Func<List<DrawShape>> build,
+        public ShapeLibraryItem(string name, string category, Func<List<DrawShape>> build, AssaDrawShapeDefinition userShape = null,
             (float Left, float Top, float Right, float Bottom)? textArea = null, bool ownColors = false)
         {
             Name = name;
             Category = category;
             _build = build;
+            UserShape = userShape;
             TextArea = textArea;
-            HasOwnColors = ownColors;
+            HasOwnColors = ownColors || userShape != null;
         }
 
         public List<DrawShape> Template => _template ?? (_template = _build());
@@ -136,6 +143,55 @@ namespace Nikse.SubtitleEdit.Core.Assa
             "DrawCategoryClipArt",
             "DrawCategoryAnimatedClipArt",
         };
+
+    /// <summary>
+    /// Shapes saved by the user into "My shapes", loaded from the ASSA Draw shape store.
+    /// </summary>
+    public static List<ShapeLibraryItem> GetUserShapes(string fileName = null)
+    {
+        var savedShapes = AssaDrawShapeStore.Load(fileName);
+        var result = new List<ShapeLibraryItem>();
+        foreach (var saved in savedShapes)
+        {
+            var captured = saved;
+            result.Add(new ShapeLibraryItem(saved.Name, "DrawCategoryMyShapes", () => ParseSaved(captured), saved));
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// Saves shapes as a user library item: one part per layer (the layer's color), erasers kept as erasers.
+    /// </summary>
+    public static AssaDrawShapeDefinition Save(string name, IEnumerable<DrawShape> shapes, string fileName = null)
+    {
+        return AssaDrawShapeStore.Add(name, shapes, fileName);
+    }
+
+    public static bool Remove(AssaDrawShapeDefinition saved, string fileName = null)
+    {
+        return AssaDrawShapeStore.Remove(saved, fileName);
+    }
+
+    private static List<DrawShape> ParseSaved(AssaDrawShapeDefinition saved)
+    {
+        var result = new List<DrawShape>();
+        var layer = 0;
+        int? previousLayerKey = null;
+        foreach (var part in saved.Parts)
+        {
+            var color = AssaDrawShapeStore.ParseColor(part.Color);
+            if (!part.IsEraser && previousLayerKey != null)
+            {
+                layer++;
+            }
+
+            previousLayerKey = layer;
+            result.AddRange(DrawShape.ParseAssa(part.Drawing, layer, color, part.IsEraser));
+        }
+
+        return result;
+    }
 
     private static ShapeLibraryItem Item(string name, string category, string[] union, string[] subtract = null)
     {
